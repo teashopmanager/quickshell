@@ -121,7 +121,7 @@ Scope {
     }, {
         "icon": "\u{F0128}",
         "label": "System tools",
-        "description": "System monitor, kill window and speedtest",
+        "description": "System monitor, projects, kill window and speedtest",
         "keywords": ["system", "tools", "task", "kill", "speedtest", "verktyg"],
         "group": true,
         "rows": [{
@@ -131,6 +131,14 @@ Scope {
             "keywords": ["task", "manager", "process", "htop", "btop", "nvtop", "cpu", "gpu", "memory", "kill", "processer"],
             "action": () => {
                 return Quickshell.execDetached(["qs", "ipc", "call", "sysmon", "processes"]);
+            }
+        }, {
+            "icon": "\u{F02A2}",
+            "label": "Projects",
+            "description": "Git: commit, push, branches and new GitHub repos",
+            "keywords": ["git", "github", "commit", "push", "pull", "branch", "repo", "projekt"],
+            "action": () => {
+                return Quickshell.execDetached(["qs", "ipc", "call", "git", "open"]);
             }
         }, {
             "icon": "\u{F1564}",

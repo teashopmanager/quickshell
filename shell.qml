@@ -23,8 +23,12 @@ import "lock" as Lock
 import "services" as Services
 import "terminal" as Terminal
 import "features/sysmon" as SysmonModule
+import "features/git" as GitModule
 
 ShellRoot {
+    GitModule.GitProjects {
+    }
+
     SysmonModule.SystemMonitor {
     }
 

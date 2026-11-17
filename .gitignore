@@ -28,3 +28,4 @@ __pycache__/
 
 # One-time install scripts
 features/sysmon/setup.py
+features/git/setup.py

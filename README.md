@@ -38,6 +38,7 @@ Everything follows the active theme (32 themes in `themes/`) and updates live.
 | **Alt+Tab switcher** | 3 styles: icons, window previews, list |
 | **Screensaver** | 7 designs (`features/screensaver/designs/`), e.g. an overgrown window whose sky follows the time of day |
 | **Wallpapers** | Images with awww transitions and a slideshow, or **live** video wallpapers that pause while windows are open |
+| **Projects** | All git repos in one window: commit, push, pull, branches, stash, diff, undo, and new GitHub repos |
 | **System monitor** | Processes (grouped per app, tree view, end/kill/pause/priority) and Performance (CPU, GPU, memory, network, disk, battery, sensors). Replaces btop/nvtop |
 | **Terminal** | kitty colors and zsh prompt styles that follow the theme (`terminal/`) |
 
@@ -84,6 +85,7 @@ unless marked AUR. Install with `yay -S ...` to get both.
 | `pacman-contrib`, `yay` | update count in the bar, Install/Remove |
 | `fastfetch`, `pciutils` | About window, GPU name in the system monitor |
 | `speedtest-cli` | network speed test |
+| `github-cli` | Projects: new repos and Publish |
 | `ffmpeg` | thumbnails for live wallpapers, `scripts/compress-videos.sh` |
 | `greetd` | the login screen (greeter), see `scripts/sync-greeter.sh` |
 | `dolphin`, `neovim`, `brave` | file manager, editor and web apps (change in `services/EditorService.qml` and `install.sh`) |
@@ -129,6 +131,7 @@ hl.bind("SUPER + V",            qs("clipboard", "toggle"),   { description = "Cl
 hl.bind("SUPER + L",            qs("lock", "lock"),          { description = "Lock" })
 hl.bind("CTRL + SHIFT + Escape", qs("sysmon", "processes"),  { description = "System monitor" })
 hl.bind("SUPER + ALT + W",      qs("wallpaper", "next"),     { description = "Next wallpaper" })
+hl.bind("SUPER + G",            qs("git", "toggle"),         { description = "Projects" })
 ```
 
 The Alt+Tab switcher uses global shortcuts (`quickshell:switcherNext`,
@@ -176,6 +179,7 @@ Every folder has its own README with what it holds and how to change it.
 | ↳ [`pokemon/`](features/pokemon/README.md) | Who's That Pokémon |
 | ↳ [`screensaver/`](features/screensaver/README.md) | screensaver designs |
 | ↳ [`switcher/`](features/switcher/README.md) | Alt+Tab switcher |
+| ↳ [`git/`](features/git/README.md) | Projects: git and GitHub |
 | ↳ [`sysmon/`](features/sysmon/README.md) | system monitor |
 | [`lock/`](lock/README.md) | the lock screen |
 | [`login/`](login/README.md) | login styles, shared by the lock screen and the greeter |
@@ -209,6 +213,7 @@ first change in the Control Menu. More in [state/README.md](state/README.md).
 | `notifications.json`, `screensaver.json`, `switcher.json`, `terminal.json`, `greeter.json` | settings of each feature |
 | `weather.json` | your weather place |
 | `hidden-apps.json` | apps hidden from the launcher |
+| `git.json` | where Projects looks for repos (`roots`, `separate`) |
 
 Edits to these files apply live (the shell watches them).
 
@@ -222,6 +227,7 @@ Edits to these files apply live (the shell watches them).
 | `launcher`, `clipboard` | `toggle`, `open`, `close` |
 | `notificationcenter` | `toggle`, `open`, `close` |
 | `sysmon` | `toggle`, `open`, `close`, `processes`, `performance` |
+| `git` | `toggle`, `open`, `close` |
 | `lock` | `lock`, `preview`, `isLocked` |
 | `screensaver` | `start`, `stop`, `toggle`, `preview <design>`, `isActive` |
 | `wallpaper` | `next` |
@@ -276,6 +282,10 @@ qsgit add -A && qsgit commit -m "Initial" && qsgit branch -M main && qsgit push 
 ```
 
 Afterwards: `qsgit add -A && qsgit commit -m "..." && qsgit push`.
+
+Or use the Projects window (`Super+G`, Control Menu › Trigger › System tools › Projects):
+it commits, pushes and pulls this repo and every other one, see
+[features/git/README.md](features/git/README.md).
 
 On a new machine:
 

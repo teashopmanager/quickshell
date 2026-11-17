@@ -22,6 +22,7 @@ exists.
 | `greeter.json` | login and lock style, background | Style › Greeter |
 | `weather.json` | your weather place | Setup › Location |
 | `hidden-apps.json` | apps hidden from the launcher | Launcher (Ctrl+H) |
+| `git.json` | where Projects looks for repos | Projects (New repo), or by hand |
 
 Want them backed up? Remove the `state/*` lines from `.gitignore`. Note
 that `weather.json` then shows where you live.

@@ -16,7 +16,7 @@ modules/                 one file per root entry, with its own folder for window
 |---|---|
 | Apps | Installed apps |
 | Learn | Keybindings, wiki search (Hyprland, Arch, Neovim, Quickshell) |
-| Trigger | Capture, Toggle, Notifications, Emoji, Translate, Text from screen, QR code, Transcode, System monitor, Kill window, Speedtest |
+| Trigger | Capture, Toggle, Notifications, Emoji, Translate, Text from screen, QR code, Transcode, System monitor, Projects, Kill window, Speedtest |
 | Style | Theme, Font, Background, Bar (style, position, plugins, edit layout, saved bars), Terminal, Screensaver, Switcher, Greeter |
 | Install / Remove | Packages (pacman, AUR via yay) and web apps |
 | Setup | Audio, Wi-Fi, Bluetooth, keyboard, mouse, display, power, battery, date and time, default apps, location, Hyprland |

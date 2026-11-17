@@ -1,0 +1,9 @@
+// Elements: air, water, earth and fire as rounded segments
+{
+  "order": 13,
+  "label": "Elements",
+  "icon": "\udb80\ude38",
+  "description": "You, the folder, git and the last command's time as the four elements",
+  "padding": 10,
+  "cursor": "beam"
+}

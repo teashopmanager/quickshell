@@ -1,0 +1,50 @@
+{
+  "name": "Ocean",
+  "icon": "󰞍",
+  "mode": "dark",
+  "colors": {
+    "background": "#141b29",
+    "surface": "#222e42",
+    "surfaceHover": "#344761",
+    "textPrimary": "#e8f1ff",
+    "textSecondary": "#b0c2dc",
+    "accent": "#60a5fa",
+    "border": "#405571",
+    "success": "#34d399",
+    "warning": "#fbbf24",
+    "error": "#f87171"
+  },
+  "terminal": {
+    "foreground": "#e8f1ff",
+    "background": "#141b29",
+    "cursor": "#60a5fa",
+    "selection": "#344761",
+    "black": "#222e42",
+    "red": "#ef6b73",
+    "green": "#6fcf97",
+    "yellow": "#e8c46a",
+    "blue": "#60a5fa",
+    "magenta": "#b48cf2",
+    "cyan": "#4fd1d9",
+    "white": "#b0c2dc",
+    "brightBlack": "#5a6f8f",
+    "brightRed": "#f59aa0",
+    "brightGreen": "#9be3b8",
+    "brightYellow": "#f2d895",
+    "brightBlue": "#93c5fd",
+    "brightMagenta": "#cdb1f8",
+    "brightCyan": "#85e3e8",
+    "brightWhite": "#e8f1ff"
+  },
+  "extra": {
+    "orange": "#fb923c",
+    "brown": "#8c6b4f",
+    "muted": "#7486a3",
+    "darkBackground": "#101622",
+    "darkerBackground": "#0b0f18",
+    "lighterBackground": "#222e42",
+    "darkForeground": "#6b7f9e",
+    "lightForeground": "#b0c2dc",
+    "brightForeground": "#e8f1ff"
+  }
+}

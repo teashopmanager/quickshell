@@ -1,0 +1,9 @@
+// Zen: Only a status dot, folder on the right
+{
+  "order": 7,
+  "label": "Zen",
+  "icon": "󰋙",
+  "description": "Only a status dot, folder on the right",
+  "padding": 16,
+  "cursor": "beam"
+}

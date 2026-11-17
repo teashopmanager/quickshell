@@ -1,0 +1,50 @@
+{
+  "name": "Miasma",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#222222",
+    "surface": "#2a2a28",
+    "surfaceHover": "#333330",
+    "textPrimary": "#c2c2b0",
+    "textSecondary": "#9a9a88",
+    "accent": "#c9a554",
+    "border": "#3a3a36",
+    "success": "#78824b",
+    "warning": "#c9a554",
+    "error": "#b36d43"
+  },
+  "terminal": {
+    "foreground": "#c2c2b0",
+    "background": "#222222",
+    "cursor": "#c2c2b0",
+    "selection": "#3a3a36",
+    "black": "#333330",
+    "red": "#b36d43",
+    "green": "#78824b",
+    "yellow": "#c9a554",
+    "blue": "#7a9590",
+    "magenta": "#bb7744",
+    "cyan": "#5f875f",
+    "white": "#9a9a88",
+    "brightBlack": "#666666",
+    "brightRed": "#b36d43",
+    "brightGreen": "#78824b",
+    "brightYellow": "#c9a554",
+    "brightBlue": "#7a9590",
+    "brightMagenta": "#bb7744",
+    "brightCyan": "#5f875f",
+    "brightWhite": "#c2c2b0"
+  },
+  "extra": {
+    "orange": "#d7c483",
+    "brown": "#8a6a4a",
+    "muted": "#666666",
+    "darkBackground": "#2a2a28",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#2a2a28",
+    "darkForeground": "#666666",
+    "lightForeground": "#9a9a88",
+    "brightForeground": "#c2c2b0"
+  }
+}

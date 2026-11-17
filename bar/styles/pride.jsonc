@@ -1,0 +1,16 @@
+// Pride: every group in the next color of the rainbow
+{
+  "order": 10,
+  "category": "independent",
+  "label": "Pride",
+  "icon": "",
+  "description": "Every group in the next color of the rainbow",
+  "height": 30,
+  "groups": "fill",
+  "round": true,
+  "colors": "rainbow",
+  "groupSpacing": 4,
+  "title": false,
+  "workspace": "underline",
+  "clock": "plain"
+}

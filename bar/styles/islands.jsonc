@@ -1,0 +1,13 @@
+// Separate islands, the desktop shows between them.
+{
+  "order": 6,
+  "label": "Islands",
+  "icon": "󰆧",
+  "description": "Separate islands, the desktop shows between",
+  "height": 34,
+  "background": "transparent",
+  "edge": 8,
+  "groups": "island",
+  "groupSpacing": 8,
+  "clock": "text"
+}

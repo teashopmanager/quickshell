@@ -1,0 +1,9 @@
+// Parrot: Hacker style with brackets, red on errors
+{
+  "order": 5,
+  "label": "Parrot",
+  "icon": "󰚩",
+  "description": "Hacker style with brackets, red on errors",
+  "padding": 6,
+  "cursor": "block"
+}

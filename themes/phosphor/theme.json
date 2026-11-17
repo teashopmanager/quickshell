@@ -1,0 +1,50 @@
+{
+  "name": "Phosphor",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#0a0f0a",
+    "surface": "#0f1a10",
+    "surfaceHover": "#162617",
+    "textPrimary": "#a8f0b0",
+    "textSecondary": "#6fb878",
+    "accent": "#39ff6a",
+    "border": "#1d3320",
+    "success": "#39ff6a",
+    "warning": "#d7ff5f",
+    "error": "#ff5f5f"
+  },
+  "terminal": {
+    "foreground": "#a8f0b0",
+    "background": "#0a0f0a",
+    "cursor": "#a8f0b0",
+    "selection": "#1d3320",
+    "black": "#162617",
+    "red": "#ff5f5f",
+    "green": "#39ff6a",
+    "yellow": "#d7ff5f",
+    "blue": "#5fd7af",
+    "magenta": "#87ffaf",
+    "cyan": "#5fffd7",
+    "white": "#6fb878",
+    "brightBlack": "#3f6b45",
+    "brightRed": "#ff5f5f",
+    "brightGreen": "#39ff6a",
+    "brightYellow": "#d7ff5f",
+    "brightBlue": "#5fd7af",
+    "brightMagenta": "#87ffaf",
+    "brightCyan": "#5fffd7",
+    "brightWhite": "#a8f0b0"
+  },
+  "extra": {
+    "orange": "#afff5f",
+    "brown": "#8a6a4a",
+    "muted": "#3f6b45",
+    "darkBackground": "#0f1a10",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#0f1a10",
+    "darkForeground": "#3f6b45",
+    "lightForeground": "#6fb878",
+    "brightForeground": "#a8f0b0"
+  }
+}

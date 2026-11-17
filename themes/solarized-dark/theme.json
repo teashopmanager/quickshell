@@ -1,0 +1,50 @@
+{
+  "name": "Solarized Dark",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#002b36",
+    "surface": "#073642",
+    "surfaceHover": "#0d4250",
+    "textPrimary": "#93a1a1",
+    "textSecondary": "#839496",
+    "accent": "#268bd2",
+    "border": "#144a56",
+    "success": "#859900",
+    "warning": "#b58900",
+    "error": "#dc322f"
+  },
+  "terminal": {
+    "foreground": "#93a1a1",
+    "background": "#002b36",
+    "cursor": "#93a1a1",
+    "selection": "#0d4250",
+    "black": "#0d4250",
+    "red": "#dc322f",
+    "green": "#859900",
+    "yellow": "#b58900",
+    "blue": "#268bd2",
+    "magenta": "#d33682",
+    "cyan": "#2aa198",
+    "white": "#839496",
+    "brightBlack": "#586e75",
+    "brightRed": "#cb4b16",
+    "brightGreen": "#859900",
+    "brightYellow": "#b58900",
+    "brightBlue": "#6c71c4",
+    "brightMagenta": "#d33682",
+    "brightCyan": "#2aa198",
+    "brightWhite": "#93a1a1"
+  },
+  "extra": {
+    "orange": "#cb4b16",
+    "brown": "#8a6a4a",
+    "muted": "#586e75",
+    "darkBackground": "#073642",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#073642",
+    "darkForeground": "#586e75",
+    "lightForeground": "#839496",
+    "brightForeground": "#93a1a1"
+  }
+}

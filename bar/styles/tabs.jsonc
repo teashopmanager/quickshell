@@ -1,0 +1,14 @@
+// Groups hang from the top edge like tabs.
+{
+  "order": 8,
+  "label": "Tabs",
+  "icon": "󰓩",
+  "description": "Groups hang from the top edge like tabs",
+  "height": 30,
+  "background": "transparent",
+  "edge": 12,
+  "groups": "tab",
+  "groupSpacing": 8,
+  "workspace": "text",
+  "clock": "fill"
+}

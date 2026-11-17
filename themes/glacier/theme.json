@@ -1,0 +1,50 @@
+{
+  "name": "Glacier",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#142235",
+    "surface": "#1a2c44",
+    "surfaceHover": "#213754",
+    "textPrimary": "#e3f0ff",
+    "textSecondary": "#a9c1dc",
+    "accent": "#7fd1ff",
+    "border": "#29405e",
+    "success": "#8ee0b8",
+    "warning": "#ffe08a",
+    "error": "#ff8a9a"
+  },
+  "terminal": {
+    "foreground": "#e3f0ff",
+    "background": "#142235",
+    "cursor": "#e3f0ff",
+    "selection": "#29405e",
+    "black": "#213754",
+    "red": "#ff8a9a",
+    "green": "#8ee0b8",
+    "yellow": "#ffe08a",
+    "blue": "#7fd1ff",
+    "magenta": "#c3a6ff",
+    "cyan": "#8ef0f0",
+    "white": "#a9c1dc",
+    "brightBlack": "#6a85a6",
+    "brightRed": "#ff8a9a",
+    "brightGreen": "#8ee0b8",
+    "brightYellow": "#ffe08a",
+    "brightBlue": "#7fd1ff",
+    "brightMagenta": "#c3a6ff",
+    "brightCyan": "#8ef0f0",
+    "brightWhite": "#e3f0ff"
+  },
+  "extra": {
+    "orange": "#ffb38a",
+    "brown": "#8a6a4a",
+    "muted": "#6a85a6",
+    "darkBackground": "#1a2c44",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#1a2c44",
+    "darkForeground": "#6a85a6",
+    "lightForeground": "#a9c1dc",
+    "brightForeground": "#e3f0ff"
+  }
+}

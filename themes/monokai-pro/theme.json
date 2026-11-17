@@ -1,0 +1,50 @@
+{
+  "name": "Monokai Pro",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#2d2a2e",
+    "surface": "#363337",
+    "surfaceHover": "#403e41",
+    "textPrimary": "#fcfcfa",
+    "textSecondary": "#c1c0c0",
+    "accent": "#ffd866",
+    "border": "#4a474b",
+    "success": "#a9dc76",
+    "warning": "#ffd866",
+    "error": "#ff6188"
+  },
+  "terminal": {
+    "foreground": "#fcfcfa",
+    "background": "#2d2a2e",
+    "cursor": "#fcfcfa",
+    "selection": "#403e41",
+    "black": "#403e41",
+    "red": "#ff6188",
+    "green": "#a9dc76",
+    "yellow": "#ffd866",
+    "blue": "#78dce8",
+    "magenta": "#ab9df2",
+    "cyan": "#78dce8",
+    "white": "#c1c0c0",
+    "brightBlack": "#727072",
+    "brightRed": "#ff6188",
+    "brightGreen": "#a9dc76",
+    "brightYellow": "#ffd866",
+    "brightBlue": "#78dce8",
+    "brightMagenta": "#ab9df2",
+    "brightCyan": "#78dce8",
+    "brightWhite": "#fcfcfa"
+  },
+  "extra": {
+    "orange": "#fc9867",
+    "brown": "#8a6a4a",
+    "muted": "#727072",
+    "darkBackground": "#363337",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#363337",
+    "darkForeground": "#727072",
+    "lightForeground": "#c1c0c0",
+    "brightForeground": "#fcfcfa"
+  }
+}

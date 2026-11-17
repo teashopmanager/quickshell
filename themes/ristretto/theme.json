@@ -1,0 +1,50 @@
+{
+  "name": "Ristretto",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#2c2525",
+    "surface": "#352e2e",
+    "surfaceHover": "#403838",
+    "textPrimary": "#fff1f3",
+    "textSecondary": "#c3b7b8",
+    "accent": "#f9cc6c",
+    "border": "#4b4242",
+    "success": "#adda78",
+    "warning": "#f9cc6c",
+    "error": "#fd6883"
+  },
+  "terminal": {
+    "foreground": "#fff1f3",
+    "background": "#2c2525",
+    "cursor": "#fff1f3",
+    "selection": "#403838",
+    "black": "#403838",
+    "red": "#fd6883",
+    "green": "#adda78",
+    "yellow": "#f9cc6c",
+    "blue": "#85dacc",
+    "magenta": "#a8a9eb",
+    "cyan": "#85dacc",
+    "white": "#c3b7b8",
+    "brightBlack": "#72696a",
+    "brightRed": "#fd6883",
+    "brightGreen": "#adda78",
+    "brightYellow": "#f9cc6c",
+    "brightBlue": "#85dacc",
+    "brightMagenta": "#a8a9eb",
+    "brightCyan": "#85dacc",
+    "brightWhite": "#fff1f3"
+  },
+  "extra": {
+    "orange": "#f38d70",
+    "brown": "#8a6a4a",
+    "muted": "#72696a",
+    "darkBackground": "#352e2e",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#352e2e",
+    "darkForeground": "#72696a",
+    "lightForeground": "#c3b7b8",
+    "brightForeground": "#fff1f3"
+  }
+}

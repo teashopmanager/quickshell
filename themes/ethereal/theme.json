@@ -1,0 +1,47 @@
+{
+  "name": "Ethereal",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#060B1E",
+    "surface": "#131a3a",
+    "surfaceHover": "#252e56",
+    "textPrimary": "#ffcead",
+    "textSecondary": "#c9b8a6",
+    "accent": "#7d82d9",
+    "border": "#252e56"
+  },
+  "terminal": {
+    "foreground": "#ffcead",
+    "background": "#060B1E",
+    "cursor": "#7d82d9",
+    "selection": "#252e56",
+    "black": "#131a3a",
+    "red": "#ED5B5A",
+    "green": "#92a593",
+    "yellow": "#E9BB4F",
+    "blue": "#7d82d9",
+    "magenta": "#c89dc1",
+    "cyan": "#a3bfd1",
+    "white": "#c9b8a6",
+    "brightBlack": "#6d7db6",
+    "brightRed": "#faaaa9",
+    "brightGreen": "#c4cfc4",
+    "brightYellow": "#f7dc9c",
+    "brightBlue": "#c2c4f0",
+    "brightMagenta": "#ead7e7",
+    "brightCyan": "#dfeaf0",
+    "brightWhite": "#ffcead"
+  },
+  "extra": {
+    "orange": "#eb8b54",
+    "brown": "#75452a",
+    "muted": "#6d7db6",
+    "darkBackground": "#040816",
+    "darkerBackground": "#030610",
+    "lighterBackground": "#131a3a",
+    "darkForeground": "#6d7db6",
+    "lightForeground": "#c9b8a6",
+    "brightForeground": "#ffcead"
+  }
+}

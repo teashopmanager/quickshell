@@ -1,0 +1,50 @@
+{
+  "name": "Amethyst",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#1e1530",
+    "surface": "#271c3d",
+    "surfaceHover": "#31244c",
+    "textPrimary": "#ece3ff",
+    "textSecondary": "#b9a8dc",
+    "accent": "#b98cff",
+    "border": "#3b2c5a",
+    "success": "#9ee6a8",
+    "warning": "#ffd98a",
+    "error": "#ff7aa2"
+  },
+  "terminal": {
+    "foreground": "#ece3ff",
+    "background": "#1e1530",
+    "cursor": "#ece3ff",
+    "selection": "#3b2c5a",
+    "black": "#31244c",
+    "red": "#ff7aa2",
+    "green": "#9ee6a8",
+    "yellow": "#ffd98a",
+    "blue": "#8fb3ff",
+    "magenta": "#d48cff",
+    "cyan": "#8ae3e8",
+    "white": "#b9a8dc",
+    "brightBlack": "#7b6a9e",
+    "brightRed": "#ff7aa2",
+    "brightGreen": "#9ee6a8",
+    "brightYellow": "#ffd98a",
+    "brightBlue": "#8fb3ff",
+    "brightMagenta": "#d48cff",
+    "brightCyan": "#8ae3e8",
+    "brightWhite": "#ece3ff"
+  },
+  "extra": {
+    "orange": "#ffaa80",
+    "brown": "#8a6a4a",
+    "muted": "#7b6a9e",
+    "darkBackground": "#271c3d",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#271c3d",
+    "darkForeground": "#7b6a9e",
+    "lightForeground": "#b9a8dc",
+    "brightForeground": "#ece3ff"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Catppuccin",
+  "icon": "󰄛",
+  "mode": "dark",
+  "colors": {
+    "background": "#1e1e2e",
+    "surface": "#313244",
+    "surfaceHover": "#45475a",
+    "textPrimary": "#cdd6f4",
+    "textSecondary": "#a6adc8",
+    "accent": "#fab387",
+    "border": "#585b70",
+    "success": "#a6e3a1",
+    "warning": "#f9e2af",
+    "error": "#f38ba8"
+  },
+  "terminal": {
+    "foreground": "#cdd6f4",
+    "background": "#1e1e2e",
+    "cursor": "#f5e0dc",
+    "selection": "#585b70",
+    "black": "#45475a",
+    "red": "#f38ba8",
+    "green": "#a6e3a1",
+    "yellow": "#f9e2af",
+    "blue": "#89b4fa",
+    "magenta": "#f5c2e7",
+    "cyan": "#94e2d5",
+    "white": "#bac2de",
+    "brightBlack": "#585b70",
+    "brightRed": "#f38ba8",
+    "brightGreen": "#a6e3a1",
+    "brightYellow": "#f9e2af",
+    "brightBlue": "#89b4fa",
+    "brightMagenta": "#f5c2e7",
+    "brightCyan": "#94e2d5",
+    "brightWhite": "#a6adc8"
+  },
+  "extra": {
+    "orange": "#fab387",
+    "brown": "#b4886b",
+    "muted": "#6c7086",
+    "darkBackground": "#181825",
+    "darkerBackground": "#11111b",
+    "lighterBackground": "#313244",
+    "darkForeground": "#6c7086",
+    "lightForeground": "#bac2de",
+    "brightForeground": "#cdd6f4"
+  }
+}

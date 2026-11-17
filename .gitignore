@@ -1,0 +1,30 @@
+# Quickshell config: what stays out of git.
+
+# Wallpapers (large, personal). The folders stay so the shell finds them.
+wallpapers/images/*
+wallpapers/live/*
+!wallpapers/images/.gitkeep
+!wallpapers/live/.gitkeep
+
+# Personal settings, written by the Control Menu (theme, bar layout, chosen
+# wallpaper, weather place, hidden apps, ...). The shell uses built-in
+# defaults when a file is missing and creates it on the first change.
+# Remove these two lines if you want your settings backed up too.
+state/*
+!state/.gitkeep
+!state/README.md
+
+# Originals left by scripts/compress-videos.sh
+**/original/
+
+# Python and editor leftovers
+__pycache__/
+*.pyc
+*.bak
+*.orig
+*~
+*.swp
+.qmlls.ini
+
+# One-time install scripts
+features/sysmon/setup.py

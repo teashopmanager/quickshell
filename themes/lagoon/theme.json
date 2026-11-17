@@ -1,0 +1,50 @@
+{
+  "name": "Lagoon",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#0b2a2e",
+    "surface": "#10353a",
+    "surfaceHover": "#164248",
+    "textPrimary": "#d6f3ef",
+    "textSecondary": "#9ccbc5",
+    "accent": "#3fd6c4",
+    "border": "#1d4c52",
+    "success": "#7fe0a0",
+    "warning": "#ffd479",
+    "error": "#ff7a7a"
+  },
+  "terminal": {
+    "foreground": "#d6f3ef",
+    "background": "#0b2a2e",
+    "cursor": "#d6f3ef",
+    "selection": "#1d4c52",
+    "black": "#164248",
+    "red": "#ff7a7a",
+    "green": "#7fe0a0",
+    "yellow": "#ffd479",
+    "blue": "#6cc4ff",
+    "magenta": "#d59cff",
+    "cyan": "#3fd6c4",
+    "white": "#9ccbc5",
+    "brightBlack": "#5d8e8a",
+    "brightRed": "#ff7a7a",
+    "brightGreen": "#7fe0a0",
+    "brightYellow": "#ffd479",
+    "brightBlue": "#6cc4ff",
+    "brightMagenta": "#d59cff",
+    "brightCyan": "#3fd6c4",
+    "brightWhite": "#d6f3ef"
+  },
+  "extra": {
+    "orange": "#ffa36c",
+    "brown": "#8a6a4a",
+    "muted": "#5d8e8a",
+    "darkBackground": "#10353a",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#10353a",
+    "darkForeground": "#5d8e8a",
+    "lightForeground": "#9ccbc5",
+    "brightForeground": "#d6f3ef"
+  }
+}

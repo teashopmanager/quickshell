@@ -1,0 +1,9 @@
+// Aurora: the folder path fades from green to violet, letter by letter
+{
+  "order": 12,
+  "label": "Aurora",
+  "icon": "✦",
+  "description": "The folder path fades from green to violet like northern lights",
+  "padding": 12,
+  "cursor": "beam"
+}

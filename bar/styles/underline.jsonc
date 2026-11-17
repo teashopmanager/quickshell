@@ -1,0 +1,12 @@
+// Like a classic waybar, with an accent line and dividers.
+{
+  "order": 5,
+  "label": "Underline",
+  "icon": "󰦒",
+  "description": "Classic waybar with an accent line and dividers",
+  "edge": 4,
+  "groupSpacing": 0,
+  "padding": 8,
+  "separators": true,
+  "workspace": "underline"
+}

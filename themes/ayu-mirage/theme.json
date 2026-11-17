@@ -1,0 +1,50 @@
+{
+  "name": "Ayu Mirage",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#1f2430",
+    "surface": "#242936",
+    "surfaceHover": "#2d3343",
+    "textPrimary": "#cccac2",
+    "textSecondary": "#a6a59c",
+    "accent": "#ffcc66",
+    "border": "#33394a",
+    "success": "#bae67e",
+    "warning": "#ffd580",
+    "error": "#f28779"
+  },
+  "terminal": {
+    "foreground": "#cccac2",
+    "background": "#1f2430",
+    "cursor": "#cccac2",
+    "selection": "#33415e",
+    "black": "#2d3343",
+    "red": "#f28779",
+    "green": "#bae67e",
+    "yellow": "#ffd580",
+    "blue": "#73d0ff",
+    "magenta": "#d4bfff",
+    "cyan": "#95e6cb",
+    "white": "#a6a59c",
+    "brightBlack": "#707a8c",
+    "brightRed": "#f28779",
+    "brightGreen": "#bae67e",
+    "brightYellow": "#ffd580",
+    "brightBlue": "#73d0ff",
+    "brightMagenta": "#d4bfff",
+    "brightCyan": "#95e6cb",
+    "brightWhite": "#cccac2"
+  },
+  "extra": {
+    "orange": "#ffa759",
+    "brown": "#8a6a4a",
+    "muted": "#707a8c",
+    "darkBackground": "#242936",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#242936",
+    "darkForeground": "#707a8c",
+    "lightForeground": "#a6a59c",
+    "brightForeground": "#cccac2"
+  }
+}

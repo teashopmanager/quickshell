@@ -1,0 +1,6 @@
+# Every QML file in this folder. A new file here needs a line,
+# with "singleton" first if it has "pragma Singleton".
+singleton EditorService 1.0 EditorService.qml
+singleton KeybindsService 1.0 KeybindsService.qml
+singleton NotificationService 1.0 NotificationService.qml
+singleton WallpaperService 1.0 WallpaperService.qml

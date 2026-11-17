@@ -1,0 +1,9 @@
+// Fire: red, orange and yellow segments between flame steps
+{
+  "order": 11,
+  "label": "Fire",
+  "icon": "",
+  "description": "Flame-colored segments, the last command's time when it was slow",
+  "padding": 10,
+  "cursor": "block"
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Tokyo Night",
+  "icon": "󰨶",
+  "mode": "dark",
+  "colors": {
+    "background": "#1a1b26",
+    "surface": "#24283b",
+    "surfaceHover": "#2f3549",
+    "textPrimary": "#c0caf5",
+    "textSecondary": "#9aa5ce",
+    "accent": "#bb9af7",
+    "border": "#3b4261",
+    "success": "#9ece6a",
+    "warning": "#e0af68",
+    "error": "#f7768e"
+  },
+  "terminal": {
+    "foreground": "#c0caf5",
+    "background": "#1a1b26",
+    "cursor": "#c0caf5",
+    "selection": "#33467c",
+    "black": "#15161e",
+    "red": "#f7768e",
+    "green": "#9ece6a",
+    "yellow": "#e0af68",
+    "blue": "#7aa2f7",
+    "magenta": "#bb9af7",
+    "cyan": "#7dcfff",
+    "white": "#a9b1d6",
+    "brightBlack": "#414868",
+    "brightRed": "#f7768e",
+    "brightGreen": "#9ece6a",
+    "brightYellow": "#e0af68",
+    "brightBlue": "#7aa2f7",
+    "brightMagenta": "#bb9af7",
+    "brightCyan": "#7dcfff",
+    "brightWhite": "#c0caf5"
+  },
+  "extra": {
+    "orange": "#ff9e64",
+    "brown": "#a9805a",
+    "muted": "#565f89",
+    "darkBackground": "#16161e",
+    "darkerBackground": "#0c0e14",
+    "lighterBackground": "#292e42",
+    "darkForeground": "#565f89",
+    "lightForeground": "#a9b1d6",
+    "brightForeground": "#c0caf5"
+  }
+}

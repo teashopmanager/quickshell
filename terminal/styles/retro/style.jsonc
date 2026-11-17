@@ -1,0 +1,9 @@
+// Retro: Classic Unix: user@host:path$
+{
+  "order": 6,
+  "label": "Retro",
+  "icon": "󰍹",
+  "description": "Classic Unix: user@host:path$",
+  "padding": 4,
+  "cursor": "block"
+}

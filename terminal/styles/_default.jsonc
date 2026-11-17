@@ -1,0 +1,18 @@
+// _default.jsonc
+// ------------------------------------------------------------
+// Every setting a terminal style can have, with its DEFAULT value.
+// A style (styles/<id>/style.jsonc) only writes what differs.
+// Colors are NOT here: they come from the theme ("terminal" in theme.json).
+// Only full-line // comments are allowed.
+{
+  // How the style is shown in Control Menu › Style › Terminal.
+  "label": "Unnamed",
+  "icon": "\uf120",
+  "description": "",
+  // Position in the menu (lower first, then by label).
+  "order": 999,
+  // Space around the text in kitty (px).
+  "padding": 8,
+  // "beam" | "block" | "underline"
+  "cursor": "beam"
+}

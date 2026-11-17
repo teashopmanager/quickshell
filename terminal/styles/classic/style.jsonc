@@ -1,0 +1,9 @@
+// Classic: Theme icon, full path, git and an arrow
+{
+  "order": 1,
+  "label": "Classic",
+  "icon": "󰞷",
+  "description": "Theme icon, full path, git and an arrow",
+  "padding": 8,
+  "cursor": "beam"
+}

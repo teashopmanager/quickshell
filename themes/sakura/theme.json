@@ -1,0 +1,50 @@
+{
+  "name": "Sakura",
+  "icon": "✿",
+  "mode": "dark",
+  "colors": {
+    "background": "#2a1f26",
+    "surface": "#33252e",
+    "surfaceHover": "#3f2d39",
+    "textPrimary": "#f5e1ea",
+    "textSecondary": "#c9a9b9",
+    "accent": "#f4a6c4",
+    "border": "#4a3443",
+    "success": "#a8d8a0",
+    "warning": "#f5d08a",
+    "error": "#f07a8f"
+  },
+  "terminal": {
+    "foreground": "#f5e1ea",
+    "background": "#2a1f26",
+    "cursor": "#f5e1ea",
+    "selection": "#4a3443",
+    "black": "#3f2d39",
+    "red": "#f07a8f",
+    "green": "#a8d8a0",
+    "yellow": "#f5d08a",
+    "blue": "#9ab8f0",
+    "magenta": "#e89ad8",
+    "cyan": "#8fd8d0",
+    "white": "#c9a9b9",
+    "brightBlack": "#8a6a7c",
+    "brightRed": "#f07a8f",
+    "brightGreen": "#a8d8a0",
+    "brightYellow": "#f5d08a",
+    "brightBlue": "#9ab8f0",
+    "brightMagenta": "#e89ad8",
+    "brightCyan": "#8fd8d0",
+    "brightWhite": "#f5e1ea"
+  },
+  "extra": {
+    "orange": "#f5a88a",
+    "brown": "#8a6a4a",
+    "muted": "#8a6a7c",
+    "darkBackground": "#33252e",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#33252e",
+    "darkForeground": "#8a6a7c",
+    "lightForeground": "#c9a9b9",
+    "brightForeground": "#f5e1ea"
+  }
+}

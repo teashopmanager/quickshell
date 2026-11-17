@@ -1,0 +1,4 @@
+# Every QML file in this folder. A new file here needs a line,
+# with "singleton" first if it has "pragma Singleton".
+ControlMenu 1.0 ControlMenu.qml
+singleton ControlMenuService 1.0 ControlMenuService.qml

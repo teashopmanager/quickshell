@@ -1,0 +1,50 @@
+{
+  "name": "Everforest",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#2d353b",
+    "surface": "#343f44",
+    "surfaceHover": "#3d484d",
+    "textPrimary": "#d3c6aa",
+    "textSecondary": "#9da9a0",
+    "accent": "#7fbbb3",
+    "border": "#475258",
+    "success": "#a7c080",
+    "warning": "#dbbc7f",
+    "error": "#e67e80"
+  },
+  "terminal": {
+    "foreground": "#d3c6aa",
+    "background": "#2d353b",
+    "cursor": "#d3c6aa",
+    "selection": "#3d484d",
+    "black": "#3d484d",
+    "red": "#e67e80",
+    "green": "#a7c080",
+    "yellow": "#dbbc7f",
+    "blue": "#7fbbb3",
+    "magenta": "#d699b6",
+    "cyan": "#83c092",
+    "white": "#9da9a0",
+    "brightBlack": "#859289",
+    "brightRed": "#e67e80",
+    "brightGreen": "#a7c080",
+    "brightYellow": "#dbbc7f",
+    "brightBlue": "#7fbbb3",
+    "brightMagenta": "#d699b6",
+    "brightCyan": "#83c092",
+    "brightWhite": "#d3c6aa"
+  },
+  "extra": {
+    "orange": "#e69875",
+    "brown": "#8a6a4a",
+    "muted": "#859289",
+    "darkBackground": "#343f44",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#343f44",
+    "darkForeground": "#859289",
+    "lightForeground": "#9da9a0",
+    "brightForeground": "#d3c6aa"
+  }
+}

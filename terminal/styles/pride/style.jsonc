@@ -1,0 +1,9 @@
+// Pride: every part of the prompt in the next color of the rainbow
+{
+  "order": 8,
+  "label": "Pride",
+  "icon": "",
+  "description": "Every part of the prompt in a rainbow color",
+  "padding": 10,
+  "cursor": "beam"
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Nightfox",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#192330",
+    "surface": "#212e3f",
+    "surfaceHover": "#29394f",
+    "textPrimary": "#cdcecf",
+    "textSecondary": "#aeafb0",
+    "accent": "#719cd6",
+    "border": "#2b3b51",
+    "success": "#81b29a",
+    "warning": "#dbc074",
+    "error": "#c94f6d"
+  },
+  "terminal": {
+    "foreground": "#cdcecf",
+    "background": "#192330",
+    "cursor": "#cdcecf",
+    "selection": "#2b3b51",
+    "black": "#29394f",
+    "red": "#c94f6d",
+    "green": "#81b29a",
+    "yellow": "#dbc074",
+    "blue": "#719cd6",
+    "magenta": "#9d79d6",
+    "cyan": "#63cdcf",
+    "white": "#aeafb0",
+    "brightBlack": "#71839b",
+    "brightRed": "#d16983",
+    "brightGreen": "#8ebaa4",
+    "brightYellow": "#e0c989",
+    "brightBlue": "#86abdc",
+    "brightMagenta": "#baa1e2",
+    "brightCyan": "#7ad5d6",
+    "brightWhite": "#cdcecf"
+  },
+  "extra": {
+    "orange": "#f4a261",
+    "brown": "#8a6a4a",
+    "muted": "#71839b",
+    "darkBackground": "#212e3f",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#212e3f",
+    "darkForeground": "#71839b",
+    "lightForeground": "#aeafb0",
+    "brightForeground": "#cdcecf"
+  }
+}

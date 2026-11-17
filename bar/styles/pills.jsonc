@@ -1,0 +1,10 @@
+// Rounded groups in the theme's colors, the clock in the accent color.
+{
+  "order": 2,
+  "label": "Pills",
+  "icon": "󱂬",
+  "description": "Rounded groups in the theme's colors",
+  "height": 32,
+  "groups": "fill",
+  "clock": "fill"
+}

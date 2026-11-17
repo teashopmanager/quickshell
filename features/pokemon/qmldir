@@ -1,0 +1,5 @@
+# Every QML file in this folder. A new file here needs a line,
+# with "singleton" first if it has "pragma Singleton".
+Pokemon 1.0 Pokemon.qml
+PokemonPopup 1.0 PokemonPopup.qml
+singleton PokemonService 1.0 PokemonService.qml

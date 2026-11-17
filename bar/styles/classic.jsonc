@@ -1,0 +1,15 @@
+// Your original bar: flat, compact and square.
+{
+  "order": 1,
+  "label": "Classic",
+  "icon": "󰍜",
+  "description": "Your original bar, flat and compact",
+  "height": 24,
+  "edge": 0,
+  "groupSpacing": 0,
+  "radius": 0,
+  "padding": 4,
+  "spacing": 4,
+  "fontSize": 12,
+  "workspace": "box"
+}

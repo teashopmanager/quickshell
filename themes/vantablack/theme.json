@@ -1,0 +1,50 @@
+{
+  "name": "Vantablack",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#000000",
+    "surface": "#0b0b0b",
+    "surfaceHover": "#161616",
+    "textPrimary": "#f2f2f2",
+    "textSecondary": "#a0a0a0",
+    "accent": "#ffffff",
+    "border": "#1f1f1f",
+    "success": "#9cb89c",
+    "warning": "#c9bc8a",
+    "error": "#c98a8a"
+  },
+  "terminal": {
+    "foreground": "#f2f2f2",
+    "background": "#000000",
+    "cursor": "#f2f2f2",
+    "selection": "#262626",
+    "black": "#161616",
+    "red": "#c98a8a",
+    "green": "#9cb89c",
+    "yellow": "#c9bc8a",
+    "blue": "#8aa0c9",
+    "magenta": "#b49cc9",
+    "cyan": "#8ac0c0",
+    "white": "#a0a0a0",
+    "brightBlack": "#5a5a5a",
+    "brightRed": "#c98a8a",
+    "brightGreen": "#9cb89c",
+    "brightYellow": "#c9bc8a",
+    "brightBlue": "#8aa0c9",
+    "brightMagenta": "#b49cc9",
+    "brightCyan": "#8ac0c0",
+    "brightWhite": "#f2f2f2"
+  },
+  "extra": {
+    "orange": "#c9a08a",
+    "brown": "#8a6a4a",
+    "muted": "#5a5a5a",
+    "darkBackground": "#0b0b0b",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#0b0b0b",
+    "darkForeground": "#5a5a5a",
+    "lightForeground": "#a0a0a0",
+    "brightForeground": "#f2f2f2"
+  }
+}

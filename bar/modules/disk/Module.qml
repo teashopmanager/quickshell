@@ -1,0 +1,50 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import "../../../appearance"
+import "../.."
+import "../../components"
+/**
+ * disk/Module.qml
+ * ------------------------------------------------------------
+ * disk: free space on a disk, e.g. "1.4T". Red when it is fullAt % full.
+ * Change mount to watch another disk (e.g. "/home").
+ * Checks every 5 minutes.
+ */
+BarModule {
+    id: root
+
+    readonly property string mount: "/"
+    readonly property int fullAt: 90
+    property string free: ""
+    property int usedPercent: 0
+
+    visible: root.free !== ""
+    icon: "\u{F02CA}"
+    textIcon: "dsk"
+    label: root.free
+    iconColor: root.usedPercent >= root.fullAt ? Theme.named("red") : BarColors.iconColor
+
+    // "Avail Use%" for the mount, e.g. "1.4T 21%".
+    Process {
+        id: dfProcess
+
+        command: ["sh", "-c", "df -h --output=avail,pcent \"$1\" | tail -1", "sh", root.mount]
+
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const parts = text.trim().split(/\s+/);
+                root.free = parts[0] || "";
+                root.usedPercent = parseInt(parts[1]) || 0;
+            }
+        }
+    }
+
+    Timer {
+        interval: 5 * 60 * 1000
+        running: true
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: dfProcess.running = true
+    }
+}

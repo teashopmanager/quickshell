@@ -1,0 +1,9 @@
+// Pill: Folder and git as rounded pills
+{
+  "order": 2,
+  "label": "Pill",
+  "icon": "󱂬",
+  "description": "Folder and git as rounded pills",
+  "padding": 10,
+  "cursor": "beam"
+}

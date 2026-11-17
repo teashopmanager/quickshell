@@ -1,0 +1,13 @@
+// The whole bar floats with a margin, rounded corners and a border.
+{
+  "order": 3,
+  "label": "Floating",
+  "icon": "󰹑",
+  "description": "Floats with a margin, rounded with a border",
+  "height": 30,
+  "floating": true,
+  "edge": 10,
+  "groupSpacing": 4,
+  "workspace": "text",
+  "clock": "text"
+}

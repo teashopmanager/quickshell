@@ -1,0 +1,50 @@
+{
+  "name": "Aurora",
+  "icon": "󱕅",
+  "mode": "dark",
+  "colors": {
+    "background": "#0f1d1f",
+    "surface": "#18292c",
+    "surfaceHover": "#24393d",
+    "textPrimary": "#e8f6f4",
+    "textSecondary": "#a8c9c5",
+    "accent": "#f0abfc",
+    "border": "#33514f",
+    "success": "#6ee7b7",
+    "warning": "#fde68a",
+    "error": "#fb7185"
+  },
+  "terminal": {
+    "foreground": "#e8f6f4",
+    "background": "#0f1d1f",
+    "cursor": "#f0abfc",
+    "selection": "#24393d",
+    "black": "#18292c",
+    "red": "#f07a8a",
+    "green": "#7ee0a8",
+    "yellow": "#e8d27a",
+    "blue": "#78b8f0",
+    "magenta": "#f0abfc",
+    "cyan": "#5fd8d0",
+    "white": "#a8c9c5",
+    "brightBlack": "#4f7470",
+    "brightRed": "#f6a3ae",
+    "brightGreen": "#a8eec5",
+    "brightYellow": "#f1e2a5",
+    "brightBlue": "#a3cff6",
+    "brightMagenta": "#f6c9fd",
+    "brightCyan": "#8fe6e0",
+    "brightWhite": "#e8f6f4"
+  },
+  "extra": {
+    "orange": "#fdba74",
+    "brown": "#8a6650",
+    "muted": "#6f918d",
+    "darkBackground": "#0b1618",
+    "darkerBackground": "#071012",
+    "lighterBackground": "#18292c",
+    "darkForeground": "#6b8f8a",
+    "lightForeground": "#a8c9c5",
+    "brightForeground": "#e8f6f4"
+  }
+}

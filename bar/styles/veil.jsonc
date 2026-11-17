@@ -1,0 +1,18 @@
+// veil.jsonc
+// ------------------------------------------------------------
+// Full width, a light dark veil: solid at the screen edge, fading
+// toward the desktop. No groups; the clock gets an accent underline.
+// Make the veil stronger or lighter with "opacity" (0–1).
+{
+  "label": "Veil",
+  "icon": "󰖑",
+  "description": "A light veil that fades toward the desktop",
+  "order": 62,
+
+  "opacity": 0.55,
+  "fade": true,
+  "groups": "none",
+
+  "workspace": "underline",
+  "clock": "underline"
+}

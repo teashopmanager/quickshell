@@ -1,0 +1,10 @@
+// Powerline: Arrow segments in the theme's colors
+{
+  "order": 3,
+  "label": "Powerline",
+  "icon": "󰁔",
+  "description": "Arrow segments in the theme's colors",
+  "padding": 6,
+  "cursor": "block",
+  "followFont": false
+}

@@ -1,0 +1,5 @@
+singleton ThemeManager 1.0 ThemeManager.qml
+singleton Theme 1.0 Theme.qml
+singleton FontManager 1.0 FontManager.qml
+singleton Appearance 1.0 Appearance.qml
+singleton WindowSizes 1.0 WindowSizes.qml

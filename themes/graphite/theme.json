@@ -1,0 +1,50 @@
+{
+  "name": "Graphite",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#121212",
+    "surface": "#1a1a1a",
+    "surfaceHover": "#242424",
+    "textPrimary": "#bebebe",
+    "textSecondary": "#8a8a8a",
+    "accent": "#e68e0d",
+    "border": "#2a2a2a",
+    "success": "#8fae6c",
+    "warning": "#e6b450",
+    "error": "#d35f5f"
+  },
+  "terminal": {
+    "foreground": "#bebebe",
+    "background": "#121212",
+    "cursor": "#bebebe",
+    "selection": "#2a2a2a",
+    "black": "#242424",
+    "red": "#d35f5f",
+    "green": "#8fae6c",
+    "yellow": "#e6b450",
+    "blue": "#7a9cc6",
+    "magenta": "#b48ead",
+    "cyan": "#88b0a8",
+    "white": "#8a8a8a",
+    "brightBlack": "#5c5c5c",
+    "brightRed": "#d35f5f",
+    "brightGreen": "#8fae6c",
+    "brightYellow": "#e6b450",
+    "brightBlue": "#7a9cc6",
+    "brightMagenta": "#b48ead",
+    "brightCyan": "#88b0a8",
+    "brightWhite": "#bebebe"
+  },
+  "extra": {
+    "orange": "#e68e0d",
+    "brown": "#8a6a4a",
+    "muted": "#5c5c5c",
+    "darkBackground": "#1a1a1a",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#1a1a1a",
+    "darkForeground": "#5c5c5c",
+    "lightForeground": "#8a8a8a",
+    "brightForeground": "#bebebe"
+  }
+}

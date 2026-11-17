@@ -1,0 +1,14 @@
+// Stone: heavy square blocks in shades of the theme's gray and accent
+{
+  "order": 12,
+  "label": "Boxes",
+  "icon": " ",
+  "description": "Heavy square blocks in shades of the theme",
+  "height": 30,
+  "groups": "fill",
+  "radius": 0,
+  "colors": "shades",
+  "groupSpacing": 4,
+  "workspace": "underline",
+  "clock": "plain"
+}

@@ -1,0 +1,14 @@
+// Arrow-shaped segments in shades of the accent color.
+{
+  "order": 7,
+  "label": "Powerline",
+  "icon": "󰁔",
+  "description": "Arrow-shaped segments in shades of the accent",
+  "height": 26,
+  "edge": 0,
+  "colors": "shades",
+  "groups": "powerline",
+  "groupSpacing": 0,
+  "padding": 8,
+  "clock": "fill"
+}

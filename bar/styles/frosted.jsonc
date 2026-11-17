@@ -1,0 +1,19 @@
+// frosted.jsonc
+// ------------------------------------------------------------
+// No bar background: every group is a small frosted island, the clock's
+// island keeps the accent color. The window title floats on the wallpaper.
+// Make the islands more or less see-through with "groupOpacity" (0–1).
+{
+  "label": "Frosted",
+  "icon": "󰜗",
+  "description": "Frosted islands on a clear bar",
+  "order": 61,
+
+  "background": "transparent",
+  "groups": "island",
+  "groupOpacity": 0.5,
+  "groupSpacing": 6,
+
+  "workspace": "fill",
+  "clock": "fill"
+}

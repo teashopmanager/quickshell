@@ -1,0 +1,19 @@
+// glass.jsonc
+// ------------------------------------------------------------
+// A floating, frosted bar: the whole bar is slightly see-through and
+// the modules sit freely on it. Text adapts to the wallpaper.
+// Make it more or less see-through with "opacity" (0 = clear, 1 = solid).
+{
+  "label": "Glass",
+  "icon": "󰂵",
+  "description": "Floating, frosted bar",
+  "order": 60,
+
+  "floating": true,
+  "opacity": 0.45,
+  "groups": "none",
+  "groupSpacing": 4,
+
+  "workspace": "underline",
+  "clock": "text"
+}

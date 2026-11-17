@@ -1,0 +1,50 @@
+{
+  "name": "Kanagawa",
+  "icon": "󱪁",
+  "mode": "dark",
+  "colors": {
+    "background": "#1f1f28",
+    "surface": "#2a2a37",
+    "surfaceHover": "#363646",
+    "textPrimary": "#dcd7ba",
+    "textSecondary": "#c8c093",
+    "accent": "#ff9e3b",
+    "border": "#54546d",
+    "success": "#76946a",
+    "warning": "#c0a36e",
+    "error": "#c34043"
+  },
+  "terminal": {
+    "foreground": "#dcd7ba",
+    "background": "#1f1f28",
+    "cursor": "#c8c093",
+    "selection": "#2d4f67",
+    "black": "#16161d",
+    "red": "#c34043",
+    "green": "#76946a",
+    "yellow": "#c0a36e",
+    "blue": "#7e9cd8",
+    "magenta": "#957fb8",
+    "cyan": "#6a9589",
+    "white": "#c8c093",
+    "brightBlack": "#727169",
+    "brightRed": "#e82424",
+    "brightGreen": "#98bb6c",
+    "brightYellow": "#e6c384",
+    "brightBlue": "#7fb4ca",
+    "brightMagenta": "#938aa9",
+    "brightCyan": "#7aa89f",
+    "brightWhite": "#dcd7ba"
+  },
+  "extra": {
+    "orange": "#ffa066",
+    "brown": "#7f4a2c",
+    "muted": "#727169",
+    "darkBackground": "#1a1a22",
+    "darkerBackground": "#16161d",
+    "lighterBackground": "#2a2a37",
+    "darkForeground": "#727169",
+    "lightForeground": "#c8c093",
+    "brightForeground": "#dcd7ba"
+  }
+}

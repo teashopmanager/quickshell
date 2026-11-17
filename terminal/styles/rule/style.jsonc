@@ -1,0 +1,9 @@
+// Rule: A full-width line between commands
+{
+  "order": 4,
+  "label": "Rule",
+  "icon": "󰘤",
+  "description": "A full-width line between commands",
+  "padding": 12,
+  "cursor": "beam"
+}

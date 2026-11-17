@@ -1,0 +1,132 @@
+// _default.jsonc
+// ------------------------------------------------------------
+// Every setting a bar style can have, with its DEFAULT value.
+// A style file (pills.jsonc, tabs.jsonc, ...) only writes what differs.
+// Change a default here and every style that doesn't set it changes.
+// Only full-line // comments are allowed (not after a value).
+{
+  // ============================================================
+  // MENU: how the style is shown in Control Menu › Style › Bar
+  // ============================================================
+  "label": "Unnamed",
+  "icon": "",
+  "description": "",
+  // Position in the menu (lower first, then by label).
+  "order": 999,
+  // Group in Style › Bar › Style:
+  // "theme"        follows Style › Theme
+  // "independent"  its own look, the same in every theme (Pride, Elements)
+  "category": "theme",
+
+  // ============================================================
+  // BAR: the bar itself
+  // ============================================================
+  // px
+  "height": 28,
+  // "theme"        the theme background (with the theme's transparency)
+  // "transparent"  no background, the desktop shows through
+  // "#042C53"      a fixed color that doesn't follow the theme
+  "background": "theme",
+  // Fixed text and accent colors, e.g. "#B5D4F4". null = the theme's.
+  "text": null,
+  "accent": null,
+  // Margin, rounded corners and a border.
+  "floating": false,
+  // Thin line under the bar.
+  "bottomBorder": false,
+  // px between the bar edge and the first/last group.
+  "edge": 6,
+  // How solid the bar is: 0 = clear, 1 = solid. null = the theme's transparency.
+  "opacity": null,
+  // Solid at the screen edge, fading toward the desktop.
+  "fade": false,
+
+  // Where the bar sits: "top", "bottom", "left" or "right".
+  // "position" in state/bar.json wins over this.
+  "position": "top",
+  // true = icons only (a few modules, e.g. clock and weather, keep a short value).
+  // "compact" in state/bar.json wins over this.
+  "compact": false,
+
+  // ============================================================
+  // GROUPS: how groups of modules are drawn
+  // ============================================================
+  // "none"       no background, modules side by side
+  // "fill"       filled, rounded groups
+  // "outline"    transparent groups with a thin border
+  // "island"     separate islands with a background and a border
+  // "powerline"  arrow-shaped colored segments
+  // "tab"        tabs hanging from the top edge
+  "groups": "none",
+  // "theme"    groups in the theme's surface and accent colors
+  // "rainbow"  every group in the next color of the rainbow (Pride)
+  // "shades"   groups in shades of the theme's accent and gray
+  // A list of colors, e.g. ["#185FA5", "#3B6D11"]: the style's own fixed
+  // colors, one per group in turn. These don't follow the theme (Elements).
+  "colors": "theme",
+  // px between groups
+  "groupSpacing": 6,
+  // Fully round groups (pill shape).
+  "round": false,
+  // Corner radius in px, 0 = square. null = the theme's radius.
+  "radius": null,
+
+  // ============================================================
+  // MODULES: every module (volume, network, ...)
+  // ============================================================
+  // px left and right inside a module
+  "padding": 6,
+  // px between a module's icon and text
+  "spacing": 6,
+  // px, null = the theme's text size
+  "fontSize": null,
+  // false: icons only (clock and recording keep their text)
+  "labels": true,
+  // true: short words instead of icons ("vol", "net"), see textIcon in a module
+  "textIcons": false,
+  // Thin dividers between modules.
+  "separators": false,
+  // false: hides the window title
+  "title": true,
+
+  // ============================================================
+  // INDICATORS: modules with their own look
+  // ============================================================
+  // Active workspace:
+  // "box"        box with a border
+  // "fill"       filled with the accent color
+  // "text"       accent-colored, bold number
+  // "underline"  accent line under the number
+  // "dot"        dots instead of numbers
+  // "bracket"    [1] 2 3
+  "workspace": "fill",
+  // Clock:
+  // "plain"  normal text
+  // "fill"   dark text, for a group filled with the accent color
+  // "text"   accent-colored, bold text
+  "clock": "plain",
+
+  // ============================================================
+  // LAYOUT: which modules show and where
+  // ============================================================
+  // Each side is a list of GROUPS, each group a list of MODULE NAMES.
+  // A module name is a folder in bar/modules/ (bar/modules/clock/ -> "clock").
+  // A group is drawn as one pill / island / segment, depending on "groups".
+  // A group with "clock" in it is highlighted in the accent color.
+  // A style can replace one or more sides, e.g. "layout": { "center": [] }.
+  "layout": {
+    "left": [
+      ["tray"],
+      ["media", "mic", "dnd", "bluetooth", "volume"],
+      ["workspaces"],
+      ["weather"]
+    ],
+    "center": [["title"]],
+    "right": [
+      ["recording"],
+      ["capslock", "submap"],
+      ["language", "network", "brightness"],
+      ["clock", "nightlight", "caffeine", "powerprofile", "battery"]
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "name": "Jade",
+  "icon": "",
+  "mode": "dark",
+  "colors": {
+    "background": "#0f1a17",
+    "surface": "#15241f",
+    "surfaceHover": "#1c2f28",
+    "textPrimary": "#d9e6dd",
+    "textSecondary": "#9fb5a8",
+    "accent": "#5fb39a",
+    "border": "#24392f",
+    "success": "#5fb39a",
+    "warning": "#c9a85c",
+    "error": "#d9726a"
+  },
+  "terminal": {
+    "foreground": "#d9e6dd",
+    "background": "#0f1a17",
+    "cursor": "#d9e6dd",
+    "selection": "#24392f",
+    "black": "#1c2f28",
+    "red": "#d9726a",
+    "green": "#5fb39a",
+    "yellow": "#c9a85c",
+    "blue": "#6a9fb5",
+    "magenta": "#b38fb3",
+    "cyan": "#6fc2b0",
+    "white": "#9fb5a8",
+    "brightBlack": "#5f7a6c",
+    "brightRed": "#d9726a",
+    "brightGreen": "#5fb39a",
+    "brightYellow": "#c9a85c",
+    "brightBlue": "#6a9fb5",
+    "brightMagenta": "#b38fb3",
+    "brightCyan": "#6fc2b0",
+    "brightWhite": "#d9e6dd"
+  },
+  "extra": {
+    "orange": "#d99a5e",
+    "brown": "#8a6a4a",
+    "muted": "#5f7a6c",
+    "darkBackground": "#15241f",
+    "darkerBackground": "#0d110e",
+    "lighterBackground": "#15241f",
+    "darkForeground": "#5f7a6c",
+    "lightForeground": "#9fb5a8",
+    "brightForeground": "#d9e6dd"
+  }
+}

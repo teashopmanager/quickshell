@@ -1,0 +1,15 @@
+// Dense and text-based, like tmux: [1] 2 3 │ vol 45% │ net Home
+{
+  "order": 9,
+  "label": "Terminal",
+  "icon": "󰆍",
+  "description": "Dense and text-based, like tmux",
+  "height": 22,
+  "bottomBorder": true,
+  "groupSpacing": 0,
+  "spacing": 4,
+  "textIcons": true,
+  "separators": true,
+  "workspace": "bracket",
+  "clock": "text"
+}

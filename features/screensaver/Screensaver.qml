@@ -132,11 +132,10 @@ Scope {
                     opacity: 0
                     Component.onCompleted: fadeIn.start()
 
-                    NumberAnimation {
+                    OpacityAnimator {
                         id: fadeIn
 
                         target: designLoader
-                        property: "opacity"
                         to: 1
                         duration: 800
                         easing.type: Easing.OutCubic

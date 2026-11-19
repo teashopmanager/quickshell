@@ -13,7 +13,11 @@
  *
  * NOTE:
  * - The logo is painted on a Canvas in one color (its shape is kept,
- *   its own colors are replaced), so any SVG or PNG works.
+ *   its own colors are replaced), so any SVG or PNG works. It is only
+ *   repainted when the color changes.
+ * - Light on the computer: sideways and up/down are two Animators
+ *   (render thread) running from edge to edge; JavaScript only runs at a
+ *   bounce.
  */
 
 import "../../../appearance" as Style
@@ -26,9 +30,51 @@ Item {
     property real speed: 160
     property var colorNames: ["blue", "magenta", "cyan", "green", "yellow", "red"]
     property int colorIndex: 0
-    property real vx: root.speed * 0.8
-    property real vy: root.speed * 0.6
+    // px per second sideways and up/down.
+    readonly property real speedX: root.speed * 0.8
+    readonly property real speedY: root.speed * 0.6
+    property bool goingRight: Math.random() < 0.5
+    property bool goingDown: Math.random() < 0.5
+    property bool started: false
     readonly property string logoPath: Style.Appearance.data?.screensaver?.logo ?? ""
+
+    function bounce() {
+        root.colorIndex += 1;
+    }
+
+    // Moves sideways to the next edge.
+    function runX() {
+        const to = root.goingRight ? root.width - logo.width : 0;
+        moveX.from = logo.x;
+        moveX.to = to;
+        moveX.duration = Math.max(1, Math.abs(to - logo.x) / root.speedX * 1000);
+        moveX.start();
+    }
+
+    // Moves up or down to the next edge.
+    function runY() {
+        const to = root.goingDown ? root.height - logo.height : 0;
+        moveY.from = logo.y;
+        moveY.to = to;
+        moveY.duration = Math.max(1, Math.abs(to - logo.y) / root.speedY * 1000);
+        moveY.start();
+    }
+
+    // Starts once the real size is known.
+    function begin() {
+        if (root.started || root.width <= 0 || root.height <= 0)
+            return ;
+
+        root.started = true;
+        logo.x = Math.random() * Math.max(1, root.width - logo.width);
+        logo.y = Math.random() * Math.max(1, root.height - logo.height);
+        root.runX();
+        root.runY();
+    }
+
+    Component.onCompleted: begin()
+    onWidthChanged: begin()
+    onHeightChanged: begin()
 
     Rectangle {
         anchors.fill: parent
@@ -43,9 +89,6 @@ Item {
         readonly property string source: root.logoPath !== "" ? "file://" + root.logoPath : Qt.resolvedUrl("../../../assets/icons/arch-linux.svg")
         readonly property color tint: Style.Theme.named(root.colorNames[root.colorIndex % root.colorNames.length])
 
-        // Starts somewhere random, inside the screen.
-        x: Math.random() * Math.max(1, root.width - width)
-        y: Math.random() * Math.max(1, root.height - height)
         width: root.height * root.logoSize
         height: width
         onSourceChanged: loadImage(source)
@@ -67,27 +110,25 @@ Item {
         }
     }
 
-    function bounce() {
-        root.colorIndex += 1;
+    XAnimator {
+        id: moveX
+
+        target: logo
+        onFinished: {
+            root.goingRight = !root.goingRight;
+            root.bounce();
+            root.runX();
+        }
     }
 
-    FrameAnimation {
-        running: root.visible
-        onTriggered: {
-            let x = logo.x + root.vx * frameTime;
-            let y = logo.y + root.vy * frameTime;
-            if (x < 0 || x + logo.width > root.width) {
-                root.vx = -root.vx;
-                x = Math.max(0, Math.min(x, root.width - logo.width));
-                root.bounce();
-            }
-            if (y < 0 || y + logo.height > root.height) {
-                root.vy = -root.vy;
-                y = Math.max(0, Math.min(y, root.height - logo.height));
-                root.bounce();
-            }
-            logo.x = x;
-            logo.y = y;
+    YAnimator {
+        id: moveY
+
+        target: logo
+        onFinished: {
+            root.goingDown = !root.goingDown;
+            root.bounce();
+            root.runY();
         }
     }
 }

@@ -12,6 +12,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "lime"
     property int seconds: 0
 
     icon: "\u{F0150}"
@@ -37,4 +39,24 @@ BarModule {
         triggeredOnStart: true
         onTriggered: file.reload()
     }
+
+    // When the computer started, and how long ago.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "Up since"
+                value: new Date(Date.now() - root.seconds * 1000).toLocaleString(Qt.locale(), "ddd d MMM HH:mm")
+            }
+
+            PopoutRow {
+                name: "Uptime"
+                value: root.label
+            }
+
+        }
+
+    }
+
 }

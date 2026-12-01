@@ -15,6 +15,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "cyan"
     readonly property var source: Pipewire.defaultAudioSource
     readonly property bool muted: root.source?.audio?.muted ?? true
     readonly property real volume: root.source?.audio?.volume ?? 0
@@ -23,7 +25,9 @@ BarModule {
     icon: root.muted ? "\u{F036D}" : "\u{F036C}"
     textIcon: "mic"
     label: root.muted ? "" : Math.round(root.volume * 100) + "%"
-    iconColor: root.muted ? Theme.named("red") : BarColors.iconColor
+    // 0-1 for the displays (bar, ring, ...); muted = empty.
+    value: root.muted ? 0 : Math.min(1, root.volume)
+    iconColor: root.muted ? Theme.named("red") : tintColor
     clickable: true
     onClicked: {
         if (root.source?.audio)
@@ -38,4 +42,20 @@ BarModule {
     PwObjectTracker {
         objects: root.source ? [root.source] : []
     }
+
+    // Slider on hover.
+    expand: Component {
+        BarSlider {
+            value: root.volume
+            color: root.paint
+            onMoved: (value) => {
+                if (root.source?.audio) {
+                    root.source.audio.muted = false;
+                    root.source.audio.volume = value;
+                }
+            }
+        }
+
+    }
+
 }

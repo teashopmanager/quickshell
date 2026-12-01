@@ -17,6 +17,8 @@ import Quickshell.Services.UPower
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "lime"
     readonly property int profile: PowerProfiles.profile
     // Profiles in click order; performance only if the computer has it.
     readonly property var order: PowerProfiles.hasPerformanceProfile ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance] : [PowerProfile.PowerSaver, PowerProfile.Balanced]
@@ -24,7 +26,7 @@ BarModule {
     icon: root.profile === PowerProfile.PowerSaver ? "\u{F032A}" : root.profile === PowerProfile.Performance ? "\u{F04C5}" : "\u{F05D1}"
     textIcon: "pwr"
     label: root.profile === PowerProfile.PowerSaver ? "" : root.profile === PowerProfile.Performance ? "" : ""
-    iconColor: root.profile === PowerProfile.PowerSaver ? Theme.named("green") : root.profile === PowerProfile.Performance ? Theme.named("red") : BarColors.iconColor
+    iconColor: root.profile === PowerProfile.PowerSaver ? Theme.named("green") : root.profile === PowerProfile.Performance ? Theme.named("red") : tintColor
     clickable: true
     onClicked: {
         const index = root.order.indexOf(root.profile);

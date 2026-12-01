@@ -12,17 +12,38 @@
  *                  It shows up in Control Menu › Style › Bar by itself.
  * CHANGE A STYLE:  edit its file and save; the bar updates live.
  * REMOVE A STYLE:  delete its file.
+ *
+ * MODULE LOOKS: "look" in a style is how every module is drawn
+ * (plain, chip, pill, ...). Each module can have its own look, color
+ * and "show" (icon/text), set in edit mode and saved as
+ *     "bar": { "modules": { "media": { "look": "chip", "color": "green" } } }
+ * in state/appearance.json. moduleValue() reads them.
+ * ADD A LOOK: add its name to moduleLooks (and lookLabels), then draw it
+ * in components/BarModule.qml (search for "LOOKS").
+ *
+ * BEHAVIOR (Control Menu › Style › Bar › Behavior), in the "bar" group so
+ * Saved bars keep it:
+ *     "animations": false     every bar animation is instant
+ *     "popouts": false        no hover cards (calendar, battery, ...)
+ *     "expands": false        no hover sliders / buttons
+ *     "hoverHighlight": false no background highlight under the mouse
+ *     "popoutDelay": 350      ms over a module before its card opens
+ * A module can turn its own card, slide-out, pulse or highlight off in edit mode
+ * ("modules": { "clock": { "popout": false } }); "off" here always wins.
+ * anim(ms) gives the duration to use, or 0 when animations are off.
  */
 
-// The chosen style is saved as "style" in state/bar.json
+// The chosen style is saved as "style" in the "bar" group of state/appearance.json
 // (Control Menu › Style › Bar writes it through Appearance).
-// Optional in the same file (they win over the style):
+// Optional in the same group (they win over the style):
 //     "position": "left"            top | bottom | left | right
 //     "compact": true               icons only (false: icon + text / short value)
 //     "height": 30                  thickness of a top/bottom bar (20–48)
 //     "width": 40                   thickness of a left/right bar (20–80)
 //     "opacity": 0.6                how solid the bar is (0–1)
 //     "layout"                      overrides sides of the layout, e.g. an empty "center"
+//     "look": "chip"                the look of every module (edit mode › Apply to all)
+//     "modules": { "media": {...} } per-module look, color and show (edit mode)
 import "../appearance"
 import QtQuick
 import Quickshell
@@ -79,13 +100,8 @@ Singleton {
     readonly property int width: Number.isInteger(settings.width) && settings.width >= 20 && settings.width <= 80 ? settings.width : Number.isInteger(preset.width) ? preset.width : height + (compact ? 4 : 14)
     // The bar's size across: height for top/bottom, width for left/right.
     readonly property int thickness: vertical ? width : height
-    // "theme", "transparent" or a fixed color like "#042C53" (see styles/_default.jsonc).
-    readonly property string background: preset.background ?? "theme"
-    // A fixed bar color from "background", or "" when it follows the theme.
-    readonly property string fixedBackground: root.isColor(preset.background) ? preset.background : ""
-    // Fixed text and accent colors from the style, or "" to follow the theme.
-    readonly property string fixedText: root.isColor(preset.text) ? preset.text : ""
-    readonly property string fixedAccent: root.isColor(preset.accent) ? preset.accent : ""
+    // "theme" or "transparent" (see styles/_default.jsonc).
+    readonly property string background: preset.background === "transparent" ? "transparent" : "theme"
     // How solid the bar is, 0–1: bar.json > the style > -1 (= the theme's).
     readonly property real barOpacity: root.validOpacity(settings.opacity) ? settings.opacity : root.validOpacity(preset.opacity) ? preset.opacity : -1
     // Solid at the screen edge, fading toward the desktop.
@@ -101,9 +117,9 @@ Singleton {
     // ============================================================
     readonly property string groupStyle: preset.groups ?? "none"
     // "theme", "rainbow", "shades" or "palette" (see styles/_default.jsonc).
-    // A list of colors in the style ("colors": ["#185FA5", ...]) is "palette".
+    // A list of theme color names ("colors": ["blue", "green"]) is "palette".
     readonly property string colorMode: Array.isArray(preset.colors) ? "palette" : preset.colors ?? "theme"
-    // The style's own fixed colors, in turn (empty unless colorMode is "palette").
+    // The style's theme color names, in turn (empty unless colorMode is "palette").
     readonly property var palette: Array.isArray(preset.colors) ? preset.colors : []
     // True when every group gets its own color (rainbow, shades or palette).
     readonly property bool rainbow: colorMode === "rainbow" || colorMode === "shades" || colorMode === "palette"
@@ -134,6 +150,95 @@ Singleton {
     // The window title doesn't fit across a vertical bar.
     readonly property bool showTitle: (preset.title ?? true) && !vertical
     // ============================================================
+    // MODULE LOOKS (see styles/_default.jsonc, "look")
+    // ============================================================
+    // Every look a BarModule can have, in menu order.
+    readonly property var moduleLooks: ["plain", "colored", "chip", "square", "filled", "pill", "solid", "outline", "underline", "split", "edge", "dot"]
+    // Names shown in the edit mode inspector.
+    readonly property var lookLabels: ({
+        "plain": "Plain",
+        "colored": "Colored",
+        "chip": "Chip",
+        "filled": "Filled",
+        "pill": "Pill",
+        "solid": "Solid",
+        "outline": "Outline",
+        "underline": "Underline",
+        "split": "Split",
+        "square": "Square",
+        "edge": "Edge",
+        "box": "Box",
+        "fill": "Fill",
+        "text": "Text",
+        "dot": "Dot",
+        "ring": "Ring",
+        "bracket": "Bracket"
+    })
+    // How a module with a value can be drawn (edit mode › Display), in menu order.
+    readonly property var moduleDisplays: ["text", "bar", "bartext", "ring", "dots", "steps", "graph"]
+    readonly property var displayLabels: ({
+        "text": "Text",
+        "bar": "Bar",
+        "bartext": "Bar + text",
+        "ring": "Ring",
+        "dots": "Dots",
+        "steps": "Steps",
+        "graph": "Graph"
+    })
+    // The file in components/displays/ that draws each one ("text" has none).
+    // ADD A DISPLAY: add a file there (value 0-1, color, optional history),
+    // its name above and here.
+    readonly property var displayFiles: ({
+        "bar": "Bar",
+        "bartext": "Bar",
+        "ring": "Ring",
+        "dots": "Dots",
+        "steps": "Steps",
+        "graph": "Graph"
+    })
+    // Theme color names a module can take ("accent" = the theme's accent).
+    readonly property var moduleColors: ["accent", "red", "orange", "yellow", "lime", "green", "teal", "cyan", "sky", "blue", "purple", "magenta", "pink"]
+    // What a module shows: icon and text, only the icon, or only the text.
+    readonly property var showModes: ["both", "icon", "text"]
+    // The look of every module: bar.json "look" > the style's "look" > "plain".
+    readonly property string look: moduleLooks.includes(settings.look) ? settings.look : moduleLooks.includes(preset.look) ? preset.look : "plain"
+    // Per-module settings from edit mode: name -> {look, color, show}.
+    readonly property var moduleOverrides: settings.modules ?? ({
+    })
+
+    // One setting of one module, or fallback when it has none.
+    function moduleValue(name, key, fallback) {
+        const own = name ? moduleOverrides[name] : undefined;
+        return own && own[key] !== undefined && own[key] !== null ? own[key] : fallback;
+    }
+
+    // ============================================================
+    // BEHAVIOR ("bar" settings, see the top of this file)
+    // ============================================================
+    readonly property var effects: Appearance.data?.effects ?? ({
+    })
+    // false = every bar animation is instant. The bar's own setting wins
+    // over "effects": { "animations" } (the shell-wide one, if any).
+    readonly property bool animate: typeof settings.animations === "boolean" ? settings.animations : effects.animations !== false
+    // false = no module opens a hover card.
+    readonly property bool popouts: settings.popouts !== false
+    // false = no module slides out sliders or buttons on hover.
+    readonly property bool expands: settings.expands !== false
+    // false = no background highlight under the mouse.
+    readonly property bool hoverHighlight: settings.hoverHighlight !== false
+    // ms over a module before its card opens.
+    readonly property int popoutDelay: Number.isInteger(settings.popoutDelay) && settings.popoutDelay >= 0 && settings.popoutDelay <= 3000 ? settings.popoutDelay : 350
+    // Card delay choices for the menu: [ms, label].
+    readonly property var popoutDelays: [[150, "Fast"], [350, "Normal"], [800, "Slow"]]
+    // 2 = twice as fast, 0.5 = half as fast.
+    readonly property real animationSpeed: typeof effects.animationSpeed === "number" && effects.animationSpeed > 0 ? effects.animationSpeed : 1
+
+    // Duration to use for an animation that normally takes ms.
+    function anim(ms) {
+        return animate ? Math.round(ms / animationSpeed) : 0;
+    }
+
+    // ============================================================
     // TEXT
     // ============================================================
     readonly property string font: Theme.fontFamily
@@ -156,23 +261,47 @@ Singleton {
     // ============================================================
     // LAYOUT
     // ============================================================
-    // Per side: bar.json > the style's layout > the default layout.
-    readonly property var layout: ({
+    // Per side: the "bar" settings > the style's layout > the default layout.
+    // A new object every time any bar setting is saved...
+    readonly property var wantedLayout: ({
         "left": layoutSide("left"),
         "center": layoutSide("center"),
         "right": layoutSide("right")
     })
+    // ...so the bar uses these instead: each side is only replaced when
+    // its modules really changed. Otherwise every saved setting (a look,
+    // a color) would rebuild every module, and edit mode's inspector with it.
+    property var layoutLeft: []
+    property var layoutCenter: []
+    property var layoutRight: []
+    // The whole layout, for reading (BarEditor, menus).
+    readonly property var layout: ({
+        "left": layoutLeft,
+        "center": layoutCenter,
+        "right": layoutRight
+    })
+
+    // Copies a side of wantedLayout over only when its content differs.
+    function updateLayout() {
+        const want = root.wantedLayout;
+        if (JSON.stringify(want.left) !== JSON.stringify(root.layoutLeft))
+            root.layoutLeft = want.left;
+
+        if (JSON.stringify(want.center) !== JSON.stringify(root.layoutCenter))
+            root.layoutCenter = want.center;
+
+        if (JSON.stringify(want.right) !== JSON.stringify(root.layoutRight))
+            root.layoutRight = want.right;
+
+    }
+
+    onWantedLayoutChanged: root.updateLayout()
 
     function layoutSide(side) {
         const fromSettings = settings.layout ? settings.layout[side] : undefined;
         const fromStyle = chosen.layout ? chosen.layout[side] : undefined;
         const fromDefaults = defaults.layout ? defaults.layout[side] : undefined;
         return fromSettings ?? fromStyle ?? fromDefaults ?? [];
-    }
-
-    // "#rrggbb" or "#rrggbbaa".
-    function isColor(value) {
-        return typeof value === "string" && /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(value);
     }
 
     // A number from 0 to 1.
@@ -200,7 +329,10 @@ Singleton {
 
     }
 
-    Component.onCompleted: root.refresh()
+    Component.onCompleted: {
+        root.updateLayout();
+        root.refresh();
+    }
 
     // styles/_default.jsonc: every setting and its default.
     FileView {

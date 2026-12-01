@@ -6,9 +6,11 @@ import "../../components"
  * volume/Module.qml
  * ------------------------------------------------------------
  * Volume through PipeWire. Scroll: ±5%. Click: mute.
- *   left click   mute / unmute
- *   right click  Control Menu › Setup › Audio
- *   scroll       volume ±5%
+ *   left click    mute / unmute
+ *   middle click  mute / unmute the microphone
+ *   right click   Control Menu › Setup › Audio
+ *   scroll        volume ±5%
+ *   hover         a slider slides out (drag or click to set)
  *
  * HOW TO MODIFY:
  * - Change where right click leads: edit menuRoute (labels in lowercase,
@@ -16,6 +18,8 @@ import "../../components"
  */
 BarModule {
     id: root
+    // Own color in colored looks (edit mode can change it).
+    tint: "cyan"
     // Short word instead of the icon in text styles (Terminal).
     textIcon: "vol"
 
@@ -27,8 +31,10 @@ BarModule {
     menuButton: Qt.RightButton
 
     icon: muted ? "󰖁" : volume < 34 ? "󰕿" : volume < 67 ? "󰖀" : "󰕾"
-    iconColor: muted ? BarColors.error : BarColors.iconColor
+    iconColor: muted ? BarColors.error : tintColor
     label: muted ? "" : volume + "%"
+    // 0-1 for the displays (bar, ring, ...); muted = empty.
+    value: muted ? 0 : volume / 100
     labelColor: muted ? BarColors.error : BarColors.foreground
     clickable: true
 
@@ -36,6 +42,8 @@ BarModule {
     onClicked: (mouse) => {
         if (mouse.button === Qt.LeftButton && sink?.audio)
             sink.audio.muted = !sink.audio.muted;
+        else if (mouse.button === Qt.MiddleButton && source?.audio)
+            source.audio.muted = !source.audio.muted;
 
     }
 
@@ -47,7 +55,25 @@ BarModule {
     }
 
     // Needed so volume and mute can be read.
+    // The microphone, for middle click.
+    readonly property PwNode source: Pipewire.defaultAudioSource
+
+    // Slider on hover.
+    expand: Component {
+        BarSlider {
+            value: root.volume / 100
+            color: root.paint
+            onMoved: (value) => {
+                if (root.sink?.audio) {
+                    root.sink.audio.muted = false;
+                    root.sink.audio.volume = value;
+                }
+            }
+        }
+
+    }
+
     PwObjectTracker {
-        objects: [root.sink]
+        objects: [root.sink, root.source]
     }
 }

@@ -13,6 +13,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "teal"
     readonly property int interval: 2000
     property real lastRx: -1
     property real lastTx: -1

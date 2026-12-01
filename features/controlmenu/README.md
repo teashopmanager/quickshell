@@ -17,7 +17,7 @@ modules/                 one file per root entry, with its own folder for window
 | Apps | Installed apps |
 | Learn | Keybindings, wiki search (Hyprland, Arch, Neovim, Quickshell) |
 | Trigger | Capture, Toggle, Notifications, Emoji, Translate, Text from screen, QR code, Transcode, System monitor, Projects, Kill window, Speedtest |
-| Style | Theme, Font, Background, Bar (style, position, plugins, edit layout, saved bars), Terminal, Screensaver, Switcher, Greeter |
+| Style | Theme, Font, Background, Bar (style, position, behavior, plugins, edit layout, saved bars), Terminal, Screensaver, Switcher, Greeter |
 | Install / Remove | Packages (pacman, AUR via yay) and web apps |
 | Setup | Audio, Wi-Fi, Bluetooth, keyboard, mouse, display, power, battery, date and time, default apps, location, Hyprland |
 | About | System information |
@@ -47,6 +47,25 @@ group (only sorts rows), and either action: () => ... or rows: [ ... ]
 - **A setting that runs a command:** a script next to the module prints
   JSON for `status`; the QML builds the rows from it. Errors go to
   `notify-send`.
+
+## Style › Bar
+
+| Row | File | Does |
+|---|---|---|
+| Bar style | `modules/Style.qml` | every style in `bar/styles/`, one list (all follow the theme) |
+| Position, Compact | `modules/Style.qml` | where the bar sits, icons only |
+| Behavior | `modules/plugins/BarBehavior.qml` | animations, hover cards, hover sliders, hover highlight, card delay |
+| Plugins | `modules/plugins/BarPlugins.qml` | every module on or off |
+| Edit layout, Reset layout | `modules/plugins/Plugins.qml` | edit mode (`bar/BarEditor.qml`), back to the style's layout |
+| Saved bars | `modules/plugins/BarPresets.qml`, `SaveBarWindow.qml` | save the bar exactly as it is (`BarEditor.snapshot()`), use or delete |
+
+Saved bars are in `state/appearance.json` as `"barPresets": { "<name>": { … } }`;
+the one in use gets a ✓. Per-module looks and switches are set in edit
+mode's inspector, see `bar/README.md`.
+
+Routes: `style.bar.bar-style`, `style.bar.position`, `style.bar.behavior`,
+`style.bar.plugins`, `style.bar.edit-layout`, `style.bar.reset-layout`,
+`style.bar.saved-bars`.
 
 ## Open at a place
 

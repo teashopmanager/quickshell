@@ -13,10 +13,6 @@
   "description": "",
   // Position in the menu (lower first, then by label).
   "order": 999,
-  // Group in Style › Bar › Style:
-  // "theme"        follows Style › Theme
-  // "independent"  its own look, the same in every theme (Pride, Elements)
-  "category": "theme",
 
   // ============================================================
   // BAR: the bar itself
@@ -25,11 +21,8 @@
   "height": 28,
   // "theme"        the theme background (with the theme's transparency)
   // "transparent"  no background, the desktop shows through
-  // "#042C53"      a fixed color that doesn't follow the theme
+  // Every color comes from the theme, so the bar follows Style › Theme.
   "background": "theme",
-  // Fixed text and accent colors, e.g. "#B5D4F4". null = the theme's.
-  "text": null,
-  "accent": null,
   // Margin, rounded corners and a border.
   "floating": false,
   // Thin line under the bar.
@@ -59,10 +52,11 @@
   // "tab"        tabs hanging from the top edge
   "groups": "none",
   // "theme"    groups in the theme's surface and accent colors
-  // "rainbow"  every group in the next color of the rainbow (Pride)
+  // "rainbow"  every group in the next color of the rainbow
   // "shades"   groups in shades of the theme's accent and gray
-  // A list of colors, e.g. ["#185FA5", "#3B6D11"]: the style's own fixed
-  // colors, one per group in turn. These don't follow the theme (Elements).
+  // A list of theme color names, one per group in turn:
+  // ["blue", "green", "yellow", "orange"]. Names: accent, red, orange,
+  // yellow, green, teal, cyan, blue, sky, purple, magenta, pink, lime.
   "colors": "theme",
   // px between groups
   "groupSpacing": 6,
@@ -88,6 +82,20 @@
   "separators": false,
   // false: hides the window title
   "title": true,
+  // How every module is drawn (each one can be changed in edit mode):
+  // "plain"      icon in the accent color (the classic look)
+  // "colored"    icon in the module's own color (media green, ...)
+  // "chip"       icon on a small round chip in the module's color
+  // "square"     icon on a small square chip in the module's color
+  // "filled"     icon on a solid chip, dark icon
+  // "pill"       the whole module on a soft tint of its color
+  // "solid"      the whole module filled with its color, dark text
+  // "outline"    thin border in the module's color
+  // "underline"  line in the module's color under the module
+  // "split"      solid block behind the icon, soft tint behind the text
+  // "edge"       short bar in the module's color at its start
+  // "dot"        small dot in the module's color instead of the icon
+  "look": "plain",
 
   // ============================================================
   // INDICATORS: modules with their own look
@@ -99,6 +107,8 @@
   // "underline"  accent line under the number
   // "dot"        dots instead of numbers
   // "bracket"    [1] 2 3
+  // "pill"       sliding rounded pill behind the active number
+  // "ring"       dots, the active one is a ring
   "workspace": "fill",
   // Clock:
   // "plain"  normal text

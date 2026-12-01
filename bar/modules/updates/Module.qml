@@ -16,6 +16,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "orange"
     readonly property string terminal: "kitty"
     readonly property int intervalMinutes: 30
     property int count: 0
@@ -24,7 +26,7 @@ BarModule {
     icon: "\u{F06B0}"
     textIcon: "upd"
     label: String(root.count)
-    iconColor: BarColors.accent
+    iconColor: tintColor
     clickable: true
     onClicked: (mouse) => {
         if (mouse.button === Qt.RightButton)
@@ -59,4 +61,31 @@ BarModule {
         triggeredOnStart: true
         onTriggered: countProcess.running = true
     }
+
+    // Count and what the clicks do.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "Updates"
+                value: root.count + (root.count === 1 ? " package" : " packages")
+            }
+
+            PopoutRow {
+                name: "Click"
+                value: "update in " + root.terminal
+                valueColor: BarColors.muted
+            }
+
+            PopoutRow {
+                name: "Right click"
+                value: "count again"
+                valueColor: BarColors.muted
+            }
+
+        }
+
+    }
+
 }

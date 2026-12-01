@@ -30,6 +30,8 @@ import "../../../appearance" as Style
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "sky"
     // Chosen in Setup › System › Location: {name, detail, lat, lon}, or none for the IP location.
     readonly property var location: Style.Appearance.data.weather?.place ?? null
     readonly property string where: root.location ? root.location.lat + "," + root.location.lon : ""
@@ -133,4 +135,37 @@ BarModule {
 
         }
     }
+
+    // Place, condition and temperature; right click for the forecast.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                visible: root.place !== ""
+                name: "Place"
+                value: root.place
+            }
+
+            PopoutRow {
+                visible: root.condition !== ""
+                name: "Now"
+                value: root.condition
+            }
+
+            PopoutRow {
+                name: "Temperature"
+                value: root.hasData ? root.label : "no data yet"
+            }
+
+            PopoutRow {
+                name: "Right click"
+                value: "3-day forecast"
+                valueColor: BarColors.muted
+            }
+
+        }
+
+    }
+
 }

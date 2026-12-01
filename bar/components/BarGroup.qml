@@ -166,6 +166,9 @@ Item {
                 const item = component.createObject(row);
                 if (!item)
                     continue;
+                // The folder name, so the module finds its own look and color.
+                if ("moduleName" in item)
+                    item.moduleName = name;
                 // Modules that need the screen (Workspaces) declare "screen".
                 // A read-only "screen" is skipped, so one module can never
                 // stop the rest of the group from being created.

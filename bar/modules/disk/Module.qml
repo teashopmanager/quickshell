@@ -14,6 +14,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "teal"
     readonly property string mount: "/"
     readonly property int fullAt: 90
     property string free: ""
@@ -23,7 +25,9 @@ BarModule {
     icon: "\u{F02CA}"
     textIcon: "dsk"
     label: root.free
-    iconColor: root.usedPercent >= root.fullAt ? Theme.named("red") : BarColors.iconColor
+    // 0-1 for the displays: how full the disk is.
+    value: root.usedPercent / 100
+    iconColor: root.usedPercent >= root.fullAt ? Theme.named("red") : tintColor
 
     // "Avail Use%" for the mount, e.g. "1.4T 21%".
     Process {
@@ -47,4 +51,30 @@ BarModule {
         triggeredOnStart: true
         onTriggered: dfProcess.running = true
     }
+
+    // Mount, free space and how full it is.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "Disk"
+                value: root.mount
+            }
+
+            PopoutRow {
+                name: "Free"
+                value: root.free
+            }
+
+            PopoutRow {
+                name: "Used"
+                value: root.usedPercent + " %"
+                valueColor: root.usedPercent >= root.fullAt ? BarColors.error : BarColors.foreground
+            }
+
+        }
+
+    }
+
 }

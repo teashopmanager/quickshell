@@ -4,3 +4,4 @@ singleton BarStyle 1.0 BarStyle.qml
 singleton BarColors 1.0 BarColors.qml
 singleton BarEditor 1.0 BarEditor.qml
 singleton BarBackdrop 1.0 BarBackdrop.qml
+singleton BarApps 1.0 BarApps.qml

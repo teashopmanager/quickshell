@@ -7,6 +7,9 @@
  * HOW TO MODIFY:
  * - They live in appearance.json as "barPresets": { "<name>": { the
  *   whole "bar" block } }, so you can also edit or rename them there.
+ * - A saved bar is BarEditor.snapshot(): complete, so using it gives the
+ *   same bar even after the style file changed. Bars saved before that
+ *   only hold your own settings; save them again to make them complete.
  *
  * NOTE:
  * - Use this bar keeps the menu open, so you see the bar change at once.
@@ -17,6 +20,7 @@
  */
 
 import "../../../../appearance" as Style
+import "../../../../bar" as TopBar
 import QtQuick
 import Quickshell
 
@@ -33,9 +37,6 @@ Scope {
     readonly property var names: Object.keys(root.presets).sort((a, b) => {
         return a.localeCompare(b);
     })
-    // The bar as it is now, to mark the saved bar that is in use.
-    readonly property string current: JSON.stringify(Style.Appearance.data?.bar ?? ({
-    }))
     // Secondary text below the label.
     property string description: root.names.length === 0 ? "Save the bar you have now" : root.names.length + " saved  ·  save, use or delete"
     // Extra words that make the entry show up in search.
@@ -56,7 +57,7 @@ Scope {
             "label": name,
             "description": root.summary(bar),
             "keywords": [name],
-            "current": JSON.stringify(bar) === root.current,
+            "current": TopBar.BarEditor.isCurrent(bar),
             "searchable": false,
             "rows": [{
                 "icon": "\u{F012C}",
@@ -82,11 +83,14 @@ Scope {
     // Emitted by Save current bar; Plugins.qml opens the name window.
     signal saveRequested()
 
-    // "islands · top · compact · 17 modules"
+    // "islands · top · compact · chip · 17 modules"
     function summary(bar) {
         const parts = [bar.style || "default", bar.position || "top"];
         if (bar.compact === true)
             parts.push("compact");
+
+        if (bar.look)
+            parts.push(bar.look);
 
         const layout = bar.layout || {
         };

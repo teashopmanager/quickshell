@@ -12,11 +12,14 @@ import Quickshell.Io
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "purple"
     property int interval: 2000 // ms between updates
     property bool showMemory: false
     property int cpuPercent: 0
     property int memPercent: 0
     property real memUsedGb: 0
+    property real memTotalGb: 0
     // CPU counters from the last check.
     property real lastIdle: 0
     property real lastTotal: 0
@@ -45,6 +48,7 @@ BarModule {
             return ;
 
         memUsedGb = (total - available) / 1024 / 1024;
+        memTotalGb = total / 1024 / 1024;
         memPercent = Math.round(100 * (total - available) / total);
     }
 
@@ -53,8 +57,36 @@ BarModule {
     clickable: true
     icon: showMemory ? "󰍛" : "󰻠"
     label: showMemory ? memUsedGb.toFixed(1) + "G" : cpuPercent + "%"
-    iconColor: percent >= 90 ? BarColors.error : percent >= 70 ? BarColors.warning : BarColors.iconColor
+    // 0-1 for the displays (bar, ring, graph, ...): CPU or memory.
+    value: percent / 100
+    iconColor: percent >= 90 ? BarColors.error : percent >= 70 ? BarColors.warning : tintColor
     onClicked: showMemory = !showMemory
+
+    // CPU and memory on hover.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "CPU"
+                value: root.cpuPercent + " %"
+                valueColor: root.cpuPercent >= 90 ? BarColors.error : root.cpuPercent >= 70 ? BarColors.warning : BarColors.foreground
+            }
+
+            PopoutRow {
+                name: "Memory"
+                value: root.memUsedGb.toFixed(1) + " / " + root.memTotalGb.toFixed(1) + " GB (" + root.memPercent + " %)"
+            }
+
+            PopoutRow {
+                name: "Click"
+                value: root.showMemory ? "show CPU" : "show memory"
+                valueColor: BarColors.muted
+            }
+
+        }
+
+    }
 
     Timer {
         interval: root.interval

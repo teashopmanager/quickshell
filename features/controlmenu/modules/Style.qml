@@ -15,9 +15,7 @@ import "./greeter" as GreeterParts
  *   one and switches through ThemeManager.setTheme().
  * - Font: lists the installed monospace fonts and switches through
  *   FontManager.setFont().
- * - Bar › Style: the styles grouped by "category" in their file (Theme, Independent).
- * - ADD A BAR CATEGORY: give styles a new "category"; for an icon and a
- *   description, add it to barCategories.
+ * - Bar › Style: every bar style (bar/styles/*.jsonc), all following the theme.
  * - Background rows use "preview": true, which MenuItem shows as a wide
  *   thumbnail so the backgrounds can be seen.
  * - Background: two groups. Live: videos in
@@ -27,10 +25,11 @@ import "./greeter" as GreeterParts
  *   picking an image turns the live background off. Transition (awww
  *   type and duration) and Slideshow (on/off, random, interval, next) are saved
  *   in state/wallpaper.json through WallpaperService.setSetting().
- * - Routes: style.theme, style.bar.style, style.bar.position,
- *   style.bar.compact, style.bar.plugins, style.bar.edit-layout,
+ * - Routes: style.theme, style.bar.bar-style, style.bar.position,
+ *   style.bar.compact, style.bar.behavior, style.bar.plugins, style.bar.edit-layout,
  *   style.bar.saved-bars, style.terminal, style.screensaver, style.switcher, style.greeter
- *   Plugins (on/off per module), Edit layout, Reset layout and Saved bars.
+ *   Behavior (animations, hover cards), Plugins (on/off per module),
+ *   Edit layout, Reset layout and Saved bars.
  * - Terminal: kitty prompt styles.
  * - Screensaver: picks the screensaver design (screensaver/ScreensaverMenu.qml).
  * - Switcher: picks the Alt+Tab switcher style (switcher/SwitcherMenu.qml).
@@ -42,7 +41,7 @@ import "./greeter" as GreeterParts
  * - Add wallpapers to ~/.config/quickshell/wallpapers; they appear too.
  * - Change which fonts are listed in appearance/FontManager.qml.
  * - Add rows to rows for more Style entries (Font, Background, ...).
- * - Routes: style.theme, style.bar.style, style.bar.position,
+ * - Routes: style.theme, style.bar.bar-style, style.bar.position,
  *   style.bar.plugins, style.bar.edit-layout, style.bar.saved-bars,
  *   style.terminal, style.screensaver, style.switcher, style.greeter
  *
@@ -323,25 +322,11 @@ Scope {
         return TopBar.BarStyle.style;
     }, "")
     // One row per preset in bar/BarStyle.qml, in the order of BarStyle.order.
-    // New presets show up here automatically.
-    // Bar styles grouped by "category" in their style file: "theme" (follows
-    // Style › Theme, the default) and "independent" (its own look, e.g. Pride
-    // and Elements). Another category name gets a group of its own.
-    readonly property var barCategories: ({
-        "theme": {
-            "icon": "\u{F03D8}",
-            "label": "Theme",
-            "description": "Follow Style › Theme"
-        },
-        "independent": {
-            "icon": "\u{F0E09}",
-            "label": "Independent",
-            "description": "Their own colors, the same in every theme"
-        }
-    })
+    // New presets show up here automatically. Every style follows
+    // Style › Theme, so they are one flat list.
     readonly property var barRows: root.safe("bar styles", () => {
         const presets = TopBar.BarStyle.presets;
-        const row = (id) => {
+        return TopBar.BarStyle.order.map((id) => {
             const preset = presets[id];
             return {
                 "icon": preset.icon,
@@ -354,34 +339,6 @@ Scope {
                 "action": () => {
                     return ThemeModule.Appearance.setValue("bar", "style", id);
                 }
-            };
-        };
-        const byCategory = {};
-        for (const id of TopBar.BarStyle.order) {
-            const category = String(presets[id].category || "theme");
-            (byCategory[category] = byCategory[category] || []).push(id);
-        }
-        // Known categories first, in the order of barCategories.
-        const names = Object.keys(root.barCategories).concat(Object.keys(byCategory).filter((name) => {
-            return !(name in root.barCategories);
-        })).filter((name) => {
-            return byCategory[name];
-        });
-        return names.map((name) => {
-            const info = root.barCategories[name] || {
-                "icon": "\u{F0E09}",
-                "label": name.charAt(0).toUpperCase() + name.slice(1),
-                "description": ""
-            };
-            return {
-                "icon": info.icon,
-                "label": info.label,
-                "description": info.description,
-                "keywords": ["bar", "style", name],
-                "group": true,
-                "current": byCategory[name].includes(root.barStyle),
-                "searchable": false,
-                "rows": byCategory[name].map(row)
             };
         });
     })

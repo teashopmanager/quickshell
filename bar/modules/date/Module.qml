@@ -11,6 +11,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "purple"
     property bool long: false
 
     icon: "\uf073"            // calendar glyph (Nerd Font)

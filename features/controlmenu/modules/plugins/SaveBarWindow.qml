@@ -6,6 +6,9 @@
  *
  * HOW TO MODIFY:
  * - Presets end up in appearance.json under "barPresets".
+ * - What is saved is TopBar.BarEditor.snapshot(): the bar exactly as it is
+ *   now, including what comes from the style file (layout, look), every
+ *   module's look/color/switches and Style › Bar › Behavior.
  * - Pick and delete them in BarPresets.qml next to this file.
  *
  * NOTE:
@@ -15,6 +18,7 @@
 
 import "../../../../ui" as Common
 import "../../../../appearance" as Style
+import "../../../../bar" as TopBar
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
@@ -48,8 +52,7 @@ Scope {
             return ;
 
         const copy = JSON.parse(JSON.stringify(root.presets));
-        copy[name] = JSON.parse(JSON.stringify(Style.Appearance.data?.bar ?? ({
-        })));
+        copy[name] = TopBar.BarEditor.snapshot();
         Style.Appearance.setValue("", "barPresets", copy);
         root.close();
         root.backRequested();
@@ -78,7 +81,7 @@ Scope {
 
             Common.CustomText {
                 Layout.fillWidth: true
-                text: "Saves the style, position, compact mode and every module's place."
+                text: "Saves the bar exactly as it is: style, position, layout, every module's look and color, and Behavior."
                 color: Style.Theme.textSecondary
                 wrapMode: Text.WordWrap
             }

@@ -18,6 +18,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "magenta"
     readonly property bool on: Appearance.data?.notifications?.doNotDisturb === true
     // Control Menu route opened on right click.
     menuRoute: "trigger.notifications"
@@ -25,7 +27,7 @@ BarModule {
 
     icon: root.on ? "\u{F009B}" : "\u{F009A}"
     textIcon: "dnd"
-    iconColor: root.on ? Theme.named("red") : BarColors.iconColor
+    iconColor: root.on ? Theme.named("red") : tintColor
     clickable: true
     // Left click: Do Not Disturb on or off (right click opens menuRoute).
     onClicked: (mouse) => {

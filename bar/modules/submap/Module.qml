@@ -12,6 +12,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "accent"
     property string submap: ""
 
     visible: root.submap !== ""
@@ -19,7 +21,7 @@ BarModule {
     textIcon: "map"
     label: root.submap
     alwaysLabel: true
-    iconColor: BarColors.accent
+    iconColor: tintColor
     labelColor: BarColors.accent
     bold: true
 

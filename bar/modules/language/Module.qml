@@ -15,6 +15,8 @@ import Quickshell.Io
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "purple"
     property string layout: ""
     // Start of the layout name -> short code. Variants like "Swedish (Dvorak)"
     // or "English (UK)" match by their first word.
@@ -50,7 +52,7 @@ BarModule {
     icon: BarStyle.compact ? "" : "󰌌"
     label: root.shortLayout(root.layout)
     alwaysLabel: BarStyle.compact
-    iconColor: BarColors.iconColor
+    iconColor: tintColor
     clickable: true
     onClicked: Quickshell.execDetached(["hyprctl", "switchxkblayout", "all", "next"])
 

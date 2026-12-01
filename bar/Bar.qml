@@ -66,14 +66,34 @@ Scope {
             implicitHeight: bar.vertical ? 0 : BarStyle.thickness + bar.margin
             implicitWidth: bar.vertical ? BarStyle.thickness + bar.margin : 0
 
-            // Esc leaves edit mode.
+            // Edit mode keys (Tab, 1-9, C, I, H, E, P, L, A, Backspace, Esc):
+            // see BarEditor.handleKey. The inspector card handles them too
+            // while it has the keyboard (BarPopout keyHandler).
             Item {
+                id: keyCatcher
+
                 focus: true
                 Keys.onPressed: (event) => {
-                    if (BarEditor.active && event.key === Qt.Key_Escape) {
-                        BarEditor.stop();
+                    if (BarEditor.active && BarEditor.handleKey(event.key, event.modifiers, bar.modelData.name))
                         event.accepted = true;
+                }
+
+                // Takes the keys back when edit mode starts and when the
+                // inspector closes (its popup had them).
+                Connections {
+                    function onActiveChanged() {
+                        if (BarEditor.active)
+                            keyCatcher.forceActiveFocus();
+
                     }
+
+                    function onSelectedChanged() {
+                        if (BarEditor.active && BarEditor.selected === null)
+                            keyCatcher.forceActiveFocus();
+
+                    }
+
+                    target: BarEditor
                 }
             }
 
@@ -144,7 +164,7 @@ Scope {
                         id: leftSection
 
                         side: "left"
-                        groups: BarStyle.layout.left
+                        groups: BarStyle.layoutLeft
                         registry: bar.registry
                         x: 0
                         y: 0
@@ -159,12 +179,12 @@ Scope {
                         readonly property int maxX: parent.width - rightSection.width - BarStyle.groupSpacing - width
 
                         side: "center"
-                        colorOffset: BarStyle.layout.left.length
+                        colorOffset: BarStyle.layoutLeft.length
                         // All free space between the left and right sides. A short
                         // center stays in the middle; a long one moves toward the
                         // emptier side instead of shrinking.
                         room: bar.vertical ? 0 : Math.max(0, parent.width - leftSection.width - rightSection.width - 2 * BarStyle.groupSpacing)
-                        groups: BarStyle.layout.center
+                        groups: BarStyle.layoutCenter
                         registry: bar.registry
                         x: bar.vertical ? 0 : Math.max(minX, Math.min(centered, maxX))
                         y: bar.vertical ? Math.round((parent.height - height) / 2) : 0
@@ -173,8 +193,8 @@ Scope {
                         id: rightSection
 
                         side: "right"
-                        colorOffset: BarStyle.layout.left.length + BarStyle.layout.center.length
-                        groups: BarStyle.layout.right
+                        colorOffset: BarStyle.layoutLeft.length + BarStyle.layoutCenter.length
+                        groups: BarStyle.layoutRight
                         registry: bar.registry
                         x: bar.vertical ? 0 : parent.width - width
                         y: bar.vertical ? parent.height - height : 0

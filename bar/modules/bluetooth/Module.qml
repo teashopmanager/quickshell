@@ -41,4 +41,38 @@ BarModule {
             root.adapter.enabled = !root.adapter.enabled;
 
     }
+
+    // Adapter state and the connected devices (with battery when known).
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "Bluetooth"
+                value: !root.adapter ? "no adapter" : root.adapter.enabled ? "on" : "off"
+            }
+
+            PopoutRow {
+                visible: root.adapter?.enabled === true && !root.isConnected
+                name: "Devices"
+                value: "none connected"
+                valueColor: BarColors.muted
+            }
+
+            Repeater {
+                model: root.connectedDevices
+
+                delegate: PopoutRow {
+                    required property var modelData
+
+                    name: modelData.name
+                    value: modelData.batteryAvailable ? Math.round((modelData.battery ?? 0) * 100) + " %" : "connected"
+                }
+
+            }
+
+        }
+
+    }
+
 }

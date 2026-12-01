@@ -154,6 +154,8 @@ Item {
     readonly property bool popoutOn: popout !== null && BarStyle.popouts && BarStyle.moduleValue(moduleName, "popout", true) !== false
     readonly property bool expandOn: expand !== null && BarStyle.expands && BarStyle.moduleValue(moduleName, "expand", true) !== false
     readonly property bool pulseOn: pulse && BarStyle.animate && BarStyle.moduleValue(moduleName, "pulse", true) !== false
+    // Background highlight under the mouse (clickable modules only).
+    readonly property bool hoverOn: clickable && BarStyle.hoverHighlight && BarStyle.moduleValue(moduleName, "hover", true) !== false
     readonly property bool hasIcon: icon !== "" && !(show === "text" && hasLabel)
     readonly property bool hasLabel: label !== "" && (BarStyle.showLabels || alwaysLabel)
     readonly property bool showLabel: hasLabel && !(show === "icon" && icon !== "")
@@ -331,7 +333,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: BarStyle.radius
-        color: root.clickable && mouseArea.containsMouse ? (root.onColor || root.look === "solid" ? BarColors.hoverOnColor : BarColors.hover) : "transparent"
+        color: root.hoverOn && mouseArea.containsMouse ? (root.onColor || root.look === "solid" ? BarColors.hoverOnColor : BarColors.hover) : "transparent"
     }
 
     // LOOKS: edge, a short bar in the module's color at its start.

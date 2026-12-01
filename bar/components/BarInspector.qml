@@ -3,7 +3,7 @@
  * ------------------------------------------------------------
  * Purpose: the card under a selected module in edit mode. Changes how
  * that one module looks and behaves: look, color, what it shows, and
- * its hover card, slide-out and pulse. Every change is saved at once as
+ * its hover card, slide-out, highlight and pulse. Every change is saved at once as
  *     "bar": { "modules": { "media": { "look": "chip", "color": "green", "popout": false } } }
  * in state/appearance.json and the bar updates live.
  * BarEditOverlay opens it (inside a BarPopout) when you click a module.
@@ -31,7 +31,7 @@ Item {
     property Item module: null
     property string name: ""
     readonly property var options: BarEditor.optionsFor(module)
-    readonly property bool hasOptions: options !== null && (options.looks.length > 0 || options.color || options.popout || options.expand || options.pulse)
+    readonly property bool hasOptions: options !== null && (options.looks.length > 0 || options.color || options.popout || options.expand || options.pulse || options.hover)
     // The module's own settings ("" = follows the style / its default).
     readonly property string ownLook: BarStyle.moduleValue(name, "look", "")
     readonly property string ownColor: BarStyle.moduleValue(name, "color", "")
@@ -256,7 +256,7 @@ Item {
 
         // ---- BEHAVIOR: this module's card, slide-out and pulse ----
         ColumnLayout {
-            visible: root.hasOptions && (root.options.popout || root.options.expand || root.options.pulse)
+            visible: root.hasOptions && (root.options.popout || root.options.expand || root.options.pulse || root.options.hover)
             Layout.fillWidth: true
             spacing: 0
 
@@ -290,6 +290,17 @@ Item {
             }
 
             InspectorToggle {
+                visible: root.options !== null && root.options.hover
+                Layout.fillWidth: true
+                text: "Hover highlight"
+                key: "L"
+                note: BarStyle.hoverHighlight ? "" : "off for the whole bar"
+                available: BarStyle.hoverHighlight
+                checked: BarStyle.moduleValue(root.name, "hover", true) !== false
+                onToggled: BarEditor.setModuleValue(root.name, "hover", checked ? false : undefined)
+            }
+
+            InspectorToggle {
                 visible: root.options !== null && root.options.pulse
                 Layout.fillWidth: true
                 text: root.module && "pulseLabel" in root.module ? root.module.pulseLabel : "Pulse"
@@ -315,7 +326,7 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                text: "Tab next · Esc close"
+                text: "1-9 look · C color · I show · Tab next · Esc close"
                 color: BarColors.muted
                 font.family: BarStyle.font
                 font.pixelSize: BarStyle.fontSize - 2

@@ -11,13 +11,14 @@
  * - Card delays: BarStyle.popoutDelays ([ms, label]).
  *
  * NOTE:
- * - Saved as "bar": { "animations", "popouts", "expands", "popoutDelay" }
+ * - Saved as "bar": { "animations", "popouts", "expands", "hoverHighlight",
+ *   "popoutDelay" }
  *   in state/appearance.json, so Saved bars keep them.
  * - Single modules can turn their card, slide-out or pulse off in edit
  *   mode's inspector; "off" here wins over them.
  * - keepOpen: the bar changes while the menu stays open.
  * - Route: style.bar.behavior
- *   Also: qs ipc call baredit toggleSetting animations | popouts | expands
+ *   Also: qs ipc call baredit toggleSetting animations | popouts | expands | hoverHighlight
  */
 
 import "../../../../bar" as TopBar
@@ -60,6 +61,16 @@ Scope {
         "keepOpen": true,
         "action": () => {
             return TopBar.BarEditor.toggleSetting("expands");
+        }
+    }, {
+        "icon": "\u{F0CFE}",
+        "label": "Hover highlight",
+        "description": "Background under the mouse on clickable modules",
+        "keywords": ["hover", "highlight", "markering"],
+        "checked": TopBar.BarStyle.hoverHighlight,
+        "keepOpen": true,
+        "action": () => {
+            return TopBar.BarEditor.toggleSetting("hoverHighlight");
         }
     }, {
         "icon": "\u{F0152}",

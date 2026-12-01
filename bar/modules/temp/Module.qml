@@ -55,4 +55,25 @@ BarModule {
         triggeredOnStart: true
         onTriggered: file.reload()
     }
+
+    // Temperature and where it turns yellow / red.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "CPU"
+                value: root.celsius + " °C"
+                valueColor: root.celsius >= root.hotAt ? BarColors.error : root.celsius >= root.warmAt ? BarColors.warning : BarColors.foreground
+            }
+
+            PopoutRow {
+                name: "Warm / hot at"
+                value: root.warmAt + " / " + root.hotAt + " °C"
+            }
+
+        }
+
+    }
+
 }

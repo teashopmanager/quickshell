@@ -26,8 +26,9 @@
  *     "animations": false     every bar animation is instant
  *     "popouts": false        no hover cards (calendar, battery, ...)
  *     "expands": false        no hover sliders / buttons
+ *     "hoverHighlight": false no background highlight under the mouse
  *     "popoutDelay": 350      ms over a module before its card opens
- * A module can turn its own card, slide-out or pulse off in edit mode
+ * A module can turn its own card, slide-out, pulse or highlight off in edit mode
  * ("modules": { "clock": { "popout": false } }); "off" here always wins.
  * anim(ms) gives the duration to use, or 0 when animations are off.
  */
@@ -201,6 +202,8 @@ Singleton {
     readonly property bool popouts: settings.popouts !== false
     // false = no module slides out sliders or buttons on hover.
     readonly property bool expands: settings.expands !== false
+    // false = no background highlight under the mouse.
+    readonly property bool hoverHighlight: settings.hoverHighlight !== false
     // ms over a module before its card opens.
     readonly property int popoutDelay: Number.isInteger(settings.popoutDelay) && settings.popoutDelay >= 0 && settings.popoutDelay <= 3000 ? settings.popoutDelay : 350
     // Card delay choices for the menu: [ms, label].

@@ -40,4 +40,20 @@ BarModule {
     PwObjectTracker {
         objects: root.source ? [root.source] : []
     }
+
+    // Slider on hover.
+    expand: Component {
+        BarSlider {
+            value: root.volume
+            color: root.paint
+            onMoved: (value) => {
+                if (root.source?.audio) {
+                    root.source.audio.muted = false;
+                    root.source.audio.volume = value;
+                }
+            }
+        }
+
+    }
+
 }

@@ -61,4 +61,31 @@ BarModule {
         triggeredOnStart: true
         onTriggered: countProcess.running = true
     }
+
+    // Count and what the clicks do.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "Updates"
+                value: root.count + (root.count === 1 ? " package" : " packages")
+            }
+
+            PopoutRow {
+                name: "Click"
+                value: "update in " + root.terminal
+                valueColor: BarColors.muted
+            }
+
+            PopoutRow {
+                name: "Right click"
+                value: "count again"
+                valueColor: BarColors.muted
+            }
+
+        }
+
+    }
+
 }

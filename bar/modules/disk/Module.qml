@@ -49,4 +49,30 @@ BarModule {
         triggeredOnStart: true
         onTriggered: dfProcess.running = true
     }
+
+    // Mount, free space and how full it is.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "Disk"
+                value: root.mount
+            }
+
+            PopoutRow {
+                name: "Free"
+                value: root.free
+            }
+
+            PopoutRow {
+                name: "Used"
+                value: root.usedPercent + " %"
+                valueColor: root.usedPercent >= root.fullAt ? BarColors.error : BarColors.foreground
+            }
+
+        }
+
+    }
+
 }

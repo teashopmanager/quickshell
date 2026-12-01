@@ -135,4 +135,37 @@ BarModule {
 
         }
     }
+
+    // Place, condition and temperature; right click for the forecast.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                visible: root.place !== ""
+                name: "Place"
+                value: root.place
+            }
+
+            PopoutRow {
+                visible: root.condition !== ""
+                name: "Now"
+                value: root.condition
+            }
+
+            PopoutRow {
+                name: "Temperature"
+                value: root.hasData ? root.label : "no data yet"
+            }
+
+            PopoutRow {
+                name: "Right click"
+                value: "3-day forecast"
+                valueColor: BarColors.muted
+            }
+
+        }
+
+    }
+
 }

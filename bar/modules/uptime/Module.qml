@@ -39,4 +39,24 @@ BarModule {
         triggeredOnStart: true
         onTriggered: file.reload()
     }
+
+    // When the computer started, and how long ago.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "Up since"
+                value: new Date(Date.now() - root.seconds * 1000).toLocaleString(Qt.locale(), "ddd d MMM HH:mm")
+            }
+
+            PopoutRow {
+                name: "Uptime"
+                value: root.label
+            }
+
+        }
+
+    }
+
 }

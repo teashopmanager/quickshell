@@ -23,7 +23,7 @@
  * unusedModules, usedModules, enable() and disable().
  * Style › Bar › Behavior uses toggleSetting() and setPopoutDelay();
  * Saved bars uses snapshot() and isCurrent().
- *     qs ipc call baredit toggleSetting animations | popouts | expands
+ *     qs ipc call baredit toggleSetting animations | popouts | expands | hoverHighlight
  */
 import "../appearance"
 import QtQuick
@@ -321,7 +321,8 @@ Singleton {
             "show": "show" in item && "tint" in item,
             "popout": "popout" in item && item.popout !== null,
             "expand": "expand" in item && item.expand !== null,
-            "pulse": "pulseLabel" in item && item.pulseLabel !== ""
+            "pulse": "pulseLabel" in item && item.pulseLabel !== "",
+            "hover": "hoverOn" in item && item.clickable === true
         };
     }
 
@@ -405,7 +406,8 @@ Singleton {
     //   C / Shift+C       next / previous color
     //   I                 icon and text, icon only, text only
     //   A                 the selected look on every module
-    //   H / E / P         this module's hover card / slide-out / pulse on or off
+    //   H / E / P / L     this module's hover card / slide-out / pulse /
+    //                     highlight on or off
     //   Backspace         the module follows the style again
     //   Esc               unselect, then leave edit mode
     function handleKey(key, modifiers, screen) {
@@ -453,6 +455,10 @@ Singleton {
             root.flipSelected("pulse");
             return true;
         }
+        if (key === Qt.Key_L && options.hover) {
+            root.flipSelected("hover");
+            return true;
+        }
         if (key === Qt.Key_A && options.show) {
             root.applyLookToAll(BarStyle.moduleValue(s.name, "look", BarStyle.look));
             return true;
@@ -472,10 +478,11 @@ Singleton {
         const current = {
             "animations": BarStyle.animate,
             "popouts": BarStyle.popouts,
-            "expands": BarStyle.expands
+            "expands": BarStyle.expands,
+            "hoverHighlight": BarStyle.hoverHighlight
         };
         if (!(key in current)) {
-            console.warn("BarEditor: unknown setting \"" + key + "\" (animations, popouts, expands)");
+            console.warn("BarEditor: unknown setting \"" + key + "\" (animations, popouts, expands, hoverHighlight)");
             return ;
         }
         Appearance.setValue("bar", key, !current[key]);
@@ -503,6 +510,7 @@ Singleton {
             "animations": BarStyle.animate,
             "popouts": BarStyle.popouts,
             "expands": BarStyle.expands,
+            "hoverHighlight": BarStyle.hoverHighlight,
             "popoutDelay": BarStyle.popoutDelay,
             "layout": root.clean(JSON.parse(JSON.stringify(BarStyle.wantedLayout))),
             "modules": JSON.parse(JSON.stringify(BarStyle.moduleOverrides || {
@@ -596,7 +604,7 @@ Singleton {
             root.stop();
         }
 
-        // qs ipc call baredit toggleSetting animations | popouts | expands
+        // qs ipc call baredit toggleSetting animations | popouts | expands | hoverHighlight
         function toggleSetting(key: string): void {
             root.toggleSetting(key);
         }

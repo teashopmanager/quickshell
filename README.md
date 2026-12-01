@@ -29,7 +29,7 @@ Everything follows the active theme (32 themes in `themes/`) and updates live.
 
 | Part | What it does |
 |---|---|
-| **Bar** | 29 plugins (`bar/modules/`), 14 styles (`bar/styles/`), drag-and-drop edit mode, any screen edge, compact mode |
+| **Bar** | 45 plugins (`bar/modules/`), 13 styles (`bar/styles/`), 12 module looks, displays (bar, ring, graph, ...) and variants per plugin, hover cards and sliders, edit mode with drag and drop and an inspector, Behavior and plugin settings in the Control Menu, saved bars, any screen edge, compact mode. Every color follows the theme |
 | **Control Menu** | Apps, Learn, Trigger, Style, Install/Remove, Setup, About, System. Searchable, fully keyboard-driven |
 | **Launcher** | Desktop apps with fuzzy search, hide/unhide apps |
 | **Clipboard** | History with previews for images, colors, links, paths and code |
@@ -72,7 +72,7 @@ unless marked AUR. Install with `yay -S ...` to get both.
 |---|---|
 | `omasnap` (AUR/Omarchy), `slurp`, `jq` | screenshots (Trigger › Capture) |
 | `gpu-screen-recorder` (AUR) | screen recording |
-| `hyprpicker` | color picker |
+| `hyprpicker` | color picker (Trigger and the bar's colorpicker plugin) |
 | `grim`, `tesseract`, `tesseract-data-eng` (+ `-swe`) | text from screen (OCR) |
 | `zbar`, `qrencode` | read and create QR codes |
 | `translate-shell` | Translate |
@@ -207,7 +207,7 @@ first change in the Control Menu. More in [state/README.md](state/README.md).
 | File | Holds |
 |---|---|
 | `appearance.json` | theme, font, sizes, effects, window sizes |
-| `bar.json`, `bar-presets.json` | bar style, position, layout, saved bars |
+| `bar.json`, `bar-presets.json` | the bar: style, position, layout, module looks, Behavior, plugin settings; saved bars |
 | `wallpaper.json` | current image, transition, slideshow |
 | `livewallpaper.json` | the playing live wallpaper |
 | `notifications.json`, `screensaver.json`, `switcher.json`, `terminal.json`, `greeter.json` | settings of each feature |
@@ -227,13 +227,13 @@ Edits to these files apply live (the shell watches them).
 | `launcher`, `clipboard` | `toggle`, `open`, `close` |
 | `notificationcenter` | `toggle`, `open`, `close` |
 | `sysmon` | `toggle`, `open`, `close`, `processes`, `performance` |
-| `git` | `toggle`, `open`, `close` |
+| `git` | `toggle`, `open`, `close`, `openRepo <path>` |
 | `lock` | `lock`, `preview`, `isLocked` |
 | `screensaver` | `start`, `stop`, `toggle`, `preview <design>`, `isActive` |
 | `wallpaper` | `next` |
 | `livewallpaper` | `set <file>`, `off`, `get` |
 | `topbar` | `toggle`, `show`, `hide`, `isVisible` |
-| `baredit` | bar edit mode |
+| `baredit` | `toggle`, `start`, `stop` (bar edit mode), `toggleSetting animations \| popouts \| expands \| hoverHighlight` |
 | `pokemon`, `switcher`, `barbackdrop` | see each file |
 
 `qs ipc show` lists everything the running shell offers.
@@ -245,6 +245,7 @@ Edits to these files apply live (the shell watches them).
 | A theme | copy a folder in `themes/`, edit `theme.json` |
 | A bar plugin | new folder `bar/modules/<name>/Module.qml` (copy `clock`); its first comment line is its description |
 | A bar style | copy a file in `bar/styles/`; only write what differs from `_default.jsonc` |
+| A bar look, display, variant or plugin setting | see "Adding things" in [bar/README.md](bar/README.md) |
 | A screensaver | new file in `features/screensaver/designs/`, add it to `Designs.js` |
 | A lock/greeter style | new file in `login/styles/`, add it to `login/Styles.js` |
 | A Control Menu entry | a row in the module under `features/controlmenu/modules/` |

@@ -50,6 +50,14 @@ Singleton {
     // Size of an empty drop slot along the bar.
     readonly property int slotLength: 16
     // ============================================================
+    // SELECTION (the module inspector)
+    // ============================================================
+    // The selected module: {name, side, group, index, screen}, or null.
+    property var selected: null
+    // What the selected module can change: {looks: [...], color, show}.
+    // Set by its BarEditOverlay from optionsFor().
+    property var selectedOptions: null
+    // ============================================================
     // MODULE LISTS (for Style › Bar › Plugins)
     // ============================================================
     // Folder with one folder per module.
@@ -92,6 +100,7 @@ Singleton {
 
     function stop() {
         root.cancel();
+        root.deselect();
         root.active = false;
     }
 
@@ -195,6 +204,7 @@ Singleton {
             return ;
 
         group[fromSpot.index] = null;
+        root.deselect();
         if (toSpot.newGroup)
             layout[toSpot.side].splice(toSpot.group, 0, [name]);
         else
@@ -210,6 +220,7 @@ Singleton {
             return ;
 
         group[index] = null;
+        root.deselect();
         root.save(layout);
     }
 
@@ -236,6 +247,191 @@ Singleton {
     // Forgets your layout: the style's layout is used again.
         function reset() {
         Appearance.setValue("bar", "layout", undefined);
+    }
+
+    // ============================================================
+    // MODULE LOOKS (the inspector; saved as "bar": { "modules": ... })
+    // ============================================================
+    // Selects the module at a place, or unselects it if it already is.
+    function select(spot) {
+        if (root.isSelected(spot.side, spot.group, spot.index, spot.screen))
+            root.deselect();
+        else
+            root.selected = spot;
+    }
+
+    function deselect() {
+        root.selected = null;
+        root.selectedOptions = null;
+    }
+
+    function isSelected(side, group, index, screen) {
+        const s = root.selected;
+        return s !== null && s.side === side && s.group === group && s.index === index && s.screen === screen;
+    }
+
+    // Every module place in layout order: {name, side, group, index}.
+    function places() {
+        const list = [];
+        for (const side of ["left", "center", "right"]) {
+            Array.from(BarStyle.layout[side] || []).forEach((group, groupIndex) => {
+                Array.from(group).forEach((name, index) => {
+                    list.push({
+                        "name": name,
+                        "side": side,
+                        "group": groupIndex,
+                        "index": index
+                    });
+                });
+            });
+        }
+        return list;
+    }
+
+    // Selects the next (step 1) or previous (step -1) module.
+    function selectNext(step, screen) {
+        const list = root.places();
+        if (list.length === 0)
+            return ;
+
+        const s = root.selected;
+        const at = s ? list.findIndex((p) => {
+            return p.side === s.side && p.group === s.group && p.index === s.index;
+        }) : -1;
+        const next = at < 0 ? (step > 0 ? 0 : list.length - 1) : (at + step + list.length) % list.length;
+        const place = list[next];
+        place.screen = s ? s.screen : screen;
+        root.selected = place;
+    }
+
+    // What a module item can change. BarModules have every look in
+    // BarStyle.moduleLooks; a module with its own "looks" list (Workspaces)
+    // uses that; one with neither (Tray) has nothing to change.
+    function optionsFor(item) {
+        if (!item)
+            return null;
+
+        const looks = Array.isArray(item.looks) ? item.looks : ("tint" in item ? BarStyle.moduleLooks : []);
+        return {
+            "looks": looks,
+            "color": "tint" in item || "accent" in item,
+            "show": "show" in item && "tint" in item
+        };
+    }
+
+    // Saves one setting of one module; undefined removes it.
+    function setModuleValue(name, key, value) {
+        const all = JSON.parse(JSON.stringify(BarStyle.moduleOverrides || {
+        }));
+        const own = all[name] || {
+        };
+        if (value === undefined || value === null || value === "")
+            delete own[key];
+        else
+            own[key] = value;
+        if (Object.keys(own).length > 0)
+            all[name] = own;
+        else
+            delete all[name];
+        Appearance.setValue("bar", "modules", Object.keys(all).length > 0 ? all : undefined);
+    }
+
+    // The module follows the style again.
+    function resetModule(name) {
+        const all = JSON.parse(JSON.stringify(BarStyle.moduleOverrides || {
+        }));
+        delete all[name];
+        Appearance.setValue("bar", "modules", Object.keys(all).length > 0 ? all : undefined);
+    }
+
+    // True when a module has any setting of its own.
+    function isChanged(name) {
+        const own = (BarStyle.moduleOverrides || {
+        })[name];
+        return own !== undefined && Object.keys(own).length > 0;
+    }
+
+    // One look for every BarModule: saved as the bar's "look", and the
+    // modules' own looks are removed (colors and "show" are kept).
+    function applyLookToAll(look) {
+        const all = JSON.parse(JSON.stringify(BarStyle.moduleOverrides || {
+        }));
+        for (const name of Object.keys(all)) {
+            // Workspaces keeps its own look list.
+            if (!BarStyle.moduleLooks.includes(all[name].look))
+                continue;
+
+            delete all[name].look;
+            if (Object.keys(all[name]).length === 0)
+                delete all[name];
+
+        }
+        Appearance.setValue("bar", "modules", Object.keys(all).length > 0 ? all : undefined);
+        Appearance.setValue("bar", "look", BarStyle.moduleLooks.includes(look) ? look : undefined);
+    }
+
+    // Steps a setting of the selected module through a list ("" = default first).
+    function cycleSelected(key, list, step) {
+        const s = root.selected;
+        if (!s || list.length === 0)
+            return ;
+
+        const current = BarStyle.moduleValue(s.name, key, "");
+        const at = list.indexOf(current);
+        const next = list[(at + step + list.length) % list.length];
+        root.setModuleValue(s.name, key, next);
+    }
+
+    // Keys in edit mode (called by Bar.qml). True when the key was used.
+    //   Tab / Shift+Tab   next / previous module
+    //   1-9               look number n
+    //   C / Shift+C       next / previous color
+    //   I                 icon and text, icon only, text only
+    //   A                 the selected look on every module
+    //   Backspace         the module follows the style again
+    //   Esc               unselect, then leave edit mode
+    function handleKey(key, modifiers, screen) {
+        const shift = (modifiers & Qt.ShiftModifier) !== 0;
+        if (key === Qt.Key_Escape) {
+            if (root.selected)
+                root.deselect();
+            else
+                root.stop();
+            return true;
+        }
+        if (key === Qt.Key_Tab || key === Qt.Key_Backtab) {
+            root.selectNext(key === Qt.Key_Backtab || shift ? -1 : 1, screen);
+            return true;
+        }
+        const s = root.selected;
+        const options = root.selectedOptions;
+        if (!s || !options)
+            return false;
+
+        if (key >= Qt.Key_1 && key <= Qt.Key_9) {
+            const look = options.looks[key - Qt.Key_1];
+            if (look !== undefined)
+                root.setModuleValue(s.name, "look", look);
+
+            return true;
+        }
+        if (key === Qt.Key_C && options.color) {
+            root.cycleSelected("color", [""].concat(BarStyle.moduleColors), shift ? -1 : 1);
+            return true;
+        }
+        if (key === Qt.Key_I && options.show) {
+            root.cycleSelected("show", ["", "icon", "text"], 1);
+            return true;
+        }
+        if (key === Qt.Key_A && options.show) {
+            root.applyLookToAll(BarStyle.moduleValue(s.name, "look", BarStyle.look));
+            return true;
+        }
+        if (key === Qt.Key_Backspace || key === Qt.Key_Delete) {
+            root.resetModule(s.name);
+            return true;
+        }
+        return false;
     }
 
     // A module's description, e.g. "Bluetooth on/off and the connected device's name".

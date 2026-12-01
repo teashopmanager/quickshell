@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import ".."
 /**
  * BarEditOverlay.qml
@@ -8,6 +9,8 @@ import ".."
  * Row/Repeater like Workspaces keep their layout), and it follows the
  * module's position and size. You never need to edit this file.
  *   - a thin frame shows the module can be dragged
+ *   - click to select it: the inspector opens under it (look, color,
+ *     icon/text), see BarInspector.qml
  *   - press and drag to move it, right-click to remove it
  *   - it is also a drop zone: the green line shows where a dragged
  *     module lands (before or after this one)
@@ -34,6 +37,12 @@ Item {
     readonly property bool markBefore: root.inThisGroup && root.target.index === root.moduleIndex
     readonly property bool markAfter: root.inThisGroup && root.target.index === root.moduleIndex + 1 && root.moduleIndex === root.lastIndex
     readonly property color accent: BarColors.accent
+    // This module is selected: thick frame and the inspector.
+    readonly property bool selected: BarEditor.isSelected(root.side, root.groupIndex, root.moduleIndex, root.screenName)
+    // Where the mouse was pressed; a drag starts after dragDistance px.
+    property point pressPoint: Qt.point(0, 0)
+    property bool pressed: false
+    readonly property int dragDistance: 4
 
     // Same place and size as the module (its parent is the group's row).
     x: root.module && root.module.parent ? root.module.parent.x + root.module.x : 0
@@ -49,14 +58,21 @@ Item {
 
     }
 
-    // Frame: shows the module can be dragged.
+    // Tells BarEditor what the selected module can change (for the keys).
+    onSelectedChanged: {
+        if (root.selected)
+            BarEditor.selectedOptions = BarEditor.optionsFor(root.module);
+
+    }
+
+    // Frame: shows the module can be dragged; thicker when selected.
     Rectangle {
         anchors.fill: parent
         anchors.margins: 1
         radius: BarStyle.radius
-        color: mouseArea.containsMouse && !BarEditor.dragging ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.15) : "transparent"
-        border.width: 1
-        border.color: Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.6)
+        color: root.selected ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.22) : mouseArea.containsMouse && !BarEditor.dragging ? Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.15) : "transparent"
+        border.width: root.selected ? 2 : 1
+        border.color: root.selected ? root.accent : Qt.rgba(root.accent.r, root.accent.g, root.accent.b, 0.6)
     }
 
     // The green line: where a dropped module lands.
@@ -92,7 +108,7 @@ Item {
         onExited: BarEditor.clearTarget(root.side, root.groupIndex, false)
     }
 
-    // Press and drag to move, right-click to remove.
+    // Click selects, press and drag moves, right-click removes.
     MouseArea {
         id: mouseArea
 
@@ -100,7 +116,7 @@ Item {
         hoverEnabled: true
         preventStealing: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        cursorShape: BarEditor.dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+        cursorShape: BarEditor.dragging ? Qt.ClosedHandCursor : Qt.PointingHandCursor
         onPressed: (mouse) => {
             if (mouse.button === Qt.RightButton) {
                 const side = root.side;
@@ -111,23 +127,68 @@ Item {
                 });
                 return ;
             }
-            BarEditor.begin({
+            root.pressPoint = Qt.point(mouse.x, mouse.y);
+            root.pressed = true;
+        }
+        onPositionChanged: (mouse) => {
+            if (!root.pressed)
+                return ;
+
+            if (!BarEditor.dragging && Math.abs(mouse.x - root.pressPoint.x) + Math.abs(mouse.y - root.pressPoint.y) >= root.dragDistance)
+                BarEditor.begin({
                 "side": root.side,
                 "group": root.groupIndex,
                 "index": root.moduleIndex
             }, root.name, root.screenName, mapToItem(null, mouse.x, mouse.y));
-        }
-        onPositionChanged: (mouse) => {
             if (BarEditor.dragging)
                 BarEditor.moveGhost(mapToItem(null, mouse.x, mouse.y));
 
         }
-        onReleased: BarEditor.finish()
-        onCanceled: BarEditor.cancel()
+        onReleased: (mouse) => {
+            if (!root.pressed)
+                return ;
+
+            root.pressed = false;
+            if (BarEditor.dragging)
+                BarEditor.finish();
+            else
+                BarEditor.select({
+                "name": root.name,
+                "side": root.side,
+                "group": root.groupIndex,
+                "index": root.moduleIndex,
+                "screen": root.screenName
+            });
+        }
+        onCanceled: {
+            root.pressed = false;
+            BarEditor.cancel();
+        }
         // Swallow scrolling, so volume/brightness don't change while editing.
         onWheel: (wheel) => {
             wheel.accepted = true;
         }
+    }
+
+    // The inspector, under the selected module.
+    LazyLoader {
+        active: root.selected && root.visible && !BarEditor.dragging
+
+        BarPopout {
+            module: root
+            content: inspector
+        }
+
+    }
+
+    Component {
+        id: inspector
+
+        BarInspector {
+            module: root.module
+            name: root.name
+        }
+
     }
 
 }

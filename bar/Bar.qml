@@ -66,14 +66,12 @@ Scope {
             implicitHeight: bar.vertical ? 0 : BarStyle.thickness + bar.margin
             implicitWidth: bar.vertical ? BarStyle.thickness + bar.margin : 0
 
-            // Esc leaves edit mode.
+            // Edit mode keys (Tab, 1-9, C, I, A, Backspace, Esc): see BarEditor.handleKey.
             Item {
                 focus: true
                 Keys.onPressed: (event) => {
-                    if (BarEditor.active && event.key === Qt.Key_Escape) {
-                        BarEditor.stop();
+                    if (BarEditor.active && BarEditor.handleKey(event.key, event.modifiers, bar.modelData.name))
                         event.accepted = true;
-                    }
                 }
             }
 

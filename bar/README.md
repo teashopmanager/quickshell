@@ -47,9 +47,51 @@ scripts/         wallpaper_strip.py (Pillow), list_modules.sh
 | volume | | slider | |
 | weather | place, now, temperature | | |
 | workspaces | | | |
+| clipboard | kind and more of the text | | |
+| colorpicker | last color in hex and rgb | | |
+| displays | each screen's size and scale | | |
+| failed | the failed services | | while something failed |
+| git | branch, not committed, ahead / behind | | |
+| gpu | driver, MHz now and max | | |
+| notifications | count, Do Not Disturb, the latest | | after a new one |
+| ping | host, last, average, lost | | |
+| power | status, watts | | |
+| scratchpad | every special workspace and its windows | | |
+| sun | sunrise, sunset, daylight, moon | | |
+| theme | the theme's colors | | |
+| timer | time left, when it ends | | when done |
+| vpn | name, type, device, IP | | |
+| wallpaper | a thumbnail | | |
+| worldclock | every city and the difference | | |
 
 Without extras: caffeine, capslock, date, dnd, language, launcher,
 netspeed, nightlight, powerprofile, privacy, submap, title, tray.
+
+Some plugins only show when there is something to show: failed (a
+service failed), scratchpad (a special workspace has windows), vpn (a
+tunnel is up), gpu / power (a card / battery was found).
+
+**Clicks on the newer plugins:** theme (click: Style › Theme, scroll:
+next theme), wallpaper (click / scroll: next, right: Style › Background),
+notifications (click: Notification Center, right: Do Not Disturb),
+clipboard (click: clipboard window, right: empty it), colorpicker (click:
+pick with hyprpicker, right: copy the last again), scratchpad (click:
+show / hide), git (click: your Git window on the repo, right: check now),
+timer (click: start / pause, right: reset, scroll: ±5 min), worldclock
+(click: next city), vpn (click: disconnect), failed (click: details in
+kitty), displays (click: Setup › Display), ping (click: ping now).
+
+**Settings for single plugins**, in the "bar" group of `state/appearance.json`:
+
+| Key | Plugin | Default |
+|---|---|---|
+| `clipboardCommand` | clipboard | `["qs", "ipc", "call", "clipboard", "toggle"]` |
+| `gitWorkTree`, `gitDir` | git | `~/.config/quickshell`, `~/.shell-git` (your qsgit; `""` = a normal repo) |
+| `timerMinutes` | timer | `25` |
+| `worldClocks` | worldclock | `[["NYC", "America/New_York"], ["LON", "Europe/London"], ["TYO", "Asia/Tokyo"]]` |
+| `sunLat`, `sunLon` | sun | the weather location, else Stockholm |
+| `powerMax` | power | `30` (watts that fill a bar or ring) |
+| `pingHost` | ping | `"1.1.1.1"` |
 Middle click on volume mutes the microphone; scroll on workspaces switches.
 
 **Add one:** copy `modules/clock/` to `modules/<name>/` and edit `Module.qml`.
@@ -76,7 +118,8 @@ pulseLabel: "Pulse when low"                                        // the pulse
 
 **Display** (edit mode › Display, key `D`): how a module's value is
 drawn. Every module with a `value` (0-1) gets all of them: battery,
-brightness, disk, mic, network (Wi-Fi signal), temp, usage, volume.
+brightness, disk, gpu, mic, network (Wi-Fi signal), ping, power, temp,
+timer (time left), usage, volume.
 
 | Display | Shows |
 |---|---|
@@ -98,6 +141,18 @@ itself. The first one is the default.
 | network | Name, Signal, Speed (↓ ↑), IP |
 | title | Text, App + text, App name, Class |
 | workspaces | Numbers, Apps (app icons), Count (windows per workspace) |
+| theme | Name, Icon only, Swatches (the theme's colors) |
+| wallpaper | Name, Thumbnail, Icon only |
+| notifications | Count, Dot, Icon only |
+| clipboard | Preview, Kind |
+| colorpicker | Dot, Hex |
+| scratchpad | Count, Apps |
+| git | Branch, Marks (● ↑ ↓), Dot |
+| timer | Countdown (18:42), Minutes (19m) |
+| worldclock | City + time, Time only |
+| sun | Next (sunrise / sunset), Moon |
+| gpu | Percent, MHz |
+| displays | Count, External (hidden with one screen) |
 
 Saved per module: `"modules": { "battery": { "display": "ring" }, "clock": { "variant": "analog" } }`.
 

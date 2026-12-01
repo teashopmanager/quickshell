@@ -233,6 +233,29 @@ Singleton {
     // 2 = twice as fast, 0.5 = half as fast.
     readonly property real animationSpeed: typeof effects.animationSpeed === "number" && effects.animationSpeed > 0 ? effects.animationSpeed : 1
 
+    // ============================================================
+    // PLUGIN SETTINGS (Control Menu › Style › Bar › Plugin settings)
+    // ============================================================
+    // Each value: the "bar" setting if it's valid, else the default here.
+    // The plugins read these; the menu writes the "bar" keys.
+    // [short name, time zone] per city, the first is shown first.
+    readonly property var defaultWorldClocks: [["NYC", "America/New_York"], ["LON", "Europe/London"], ["TYO", "Asia/Tokyo"]]
+    readonly property var worldClocks: Array.isArray(settings.worldClocks) && settings.worldClocks.length > 0 ? settings.worldClocks : defaultWorldClocks
+    // Minutes the timer starts from.
+    readonly property int timerMinutes: Number.isInteger(settings.timerMinutes) && settings.timerMinutes > 0 ? settings.timerMinutes : 25
+    // What ping measures against.
+    readonly property string pingHost: typeof settings.pingHost === "string" && settings.pingHost !== "" ? settings.pingHost : "1.1.1.1"
+    // Watts that fill the power plugin's bar or ring.
+    readonly property real powerMax: typeof settings.powerMax === "number" && settings.powerMax > 0 ? settings.powerMax : 30
+    // The git plugin's repo: the files, and the history ("" = a normal repo).
+    readonly property string gitWorkTree: typeof settings.gitWorkTree === "string" && settings.gitWorkTree !== "" ? settings.gitWorkTree : "~/.config/quickshell"
+    readonly property string gitDir: typeof settings.gitDir === "string" ? settings.gitDir : "~/.shell-git"
+    // The sun plugin's own place {lat, lon}, or null (= the weather location).
+    readonly property var sunPlace: typeof settings.sunLat === "number" && typeof settings.sunLon === "number" ? ({
+        "lat": settings.sunLat,
+        "lon": settings.sunLon
+    }) : null
+
     // Duration to use for an animation that normally takes ms.
     function anim(ms) {
         return animate ? Math.round(ms / animationSpeed) : 0;

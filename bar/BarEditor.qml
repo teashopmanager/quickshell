@@ -323,6 +323,8 @@ Singleton {
             "expand": "expand" in item && item.expand !== null,
             "pulse": "pulseLabel" in item && item.pulseLabel !== "",
             "hover": "hoverOn" in item && item.clickable === true,
+            "settings": "settingsRoute" in item && item.settingsRoute !== "",
+            "settingsRoute": "settingsRoute" in item ? item.settingsRoute : "",
             // Modules with a value (0-1) can use every display.
             "displays": "value" in item && item.value >= 0 ? BarStyle.moduleDisplays : [],
             // The module's own variants (clock: analog, words, ...).
@@ -392,6 +394,13 @@ Singleton {
         root.setModuleValue(s.name, key, on ? false : undefined);
     }
 
+    // Leaves edit mode and opens a module's settings in the Control Menu
+    // (the bar must let go of the keyboard first).
+    function openSettings(route) {
+        root.stop();
+        Quickshell.execDetached(["qs", "ipc", "call", "controlmenu", "openAt", route]);
+    }
+
     // Steps a setting of the selected module through a list ("" = default first).
     function cycleSelected(key, list, step) {
         const s = root.selected;
@@ -416,6 +425,7 @@ Singleton {
     //   H / E / P / L     this module's hover card / slide-out / pulse /
     //                     highlight on or off
     //   D / Shift+D       next / previous display (bar, ring, ...)
+    //   S                 the module's settings (Control Menu)
     //   V / Shift+V       next / previous variant
     //   Backspace         the module follows the style again
     //   Esc               unselect, then leave edit mode
@@ -470,6 +480,10 @@ Singleton {
         }
         if (key === Qt.Key_V && options.variants.length > 0) {
             root.cycleSelected("variant", options.variants, shift ? -1 : 1);
+            return true;
+        }
+        if (key === Qt.Key_S && options.settings) {
+            root.openSettings(options.settingsRoute);
             return true;
         }
         if (key === Qt.Key_L && options.hover) {

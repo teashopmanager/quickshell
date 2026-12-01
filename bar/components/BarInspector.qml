@@ -88,6 +88,14 @@ Item {
 
             }
 
+            // Opens the module's settings in the Control Menu (leaves edit mode).
+            InspectorChip {
+                visible: root.module !== null && "settingsRoute" in root.module && root.module.settingsRoute !== ""
+                text: "Settings"
+                key: "S"
+                onClicked: BarEditor.openSettings(root.module.settingsRoute)
+            }
+
             InspectorChip {
                 visible: BarEditor.isChanged(root.name)
                 text: "Reset"

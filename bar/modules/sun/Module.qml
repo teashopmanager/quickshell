@@ -12,8 +12,9 @@ import "../../components"
  * Variants (edit mode): Next (sunrise / sunset), Moon (the moon's phase).
  *
  * HOW TO MODIFY:
- *   The location is the one in Setup › Location (weather), else
- *   "sunLat" / "sunLon" in "bar" in state/appearance.json, else Stockholm.
+ *   The location: Control Menu › Style › Bar › Plugin settings › Sun
+ *   location (your own, "sunLat" / "sunLon" in "bar"), else the one in
+ *   Setup › Location (weather), else Stockholm.
  *
  * NOTE: the sun math is NOAA's solar calculator, right within a minute.
  * Above the polar circle there may be no sunrise or sunset ("—").
@@ -21,11 +22,15 @@ import "../../components"
 BarModule {
     id: root
 
+    // Edit mode › Settings opens these (Control Menu).
+    settingsRoute: "style.bar.plugin-settings.sun-location"
     // Own color in colored looks (edit mode can change it).
     tint: "yellow"
-    readonly property var place: Appearance.data?.weather?.place ?? null
-    readonly property real lat: root.place && root.place.lat !== undefined ? Number(root.place.lat) : (BarStyle.settings.sunLat ?? 59.33)
-    readonly property real lon: root.place && root.place.lon !== undefined ? Number(root.place.lon) : (BarStyle.settings.sunLon ?? 18.07)
+    // Its own place (Plugin settings) > the weather location > Stockholm.
+    readonly property var weatherPlace: Appearance.data?.weather?.place ?? null
+    readonly property var place: BarStyle.sunPlace ?? (root.weatherPlace && root.weatherPlace.lat !== undefined ? root.weatherPlace : null)
+    readonly property real lat: root.place ? Number(root.place.lat) : 59.33
+    readonly property real lon: root.place ? Number(root.place.lon) : 18.07
     readonly property date now: clock.date
     // Today's and tomorrow's times (Date, or null when it doesn't happen).
     readonly property var today: root.sunTimes(root.now)

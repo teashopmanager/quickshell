@@ -13,15 +13,17 @@ import "../../components"
  * Has a value, so every display works (Graph shows the last 20 s).
  *
  * HOW TO MODIFY:
- *   "powerMax": 30 in "bar" in state/appearance.json: the watts that fill
- *   a bar or ring (and turn the icon yellow).
+ *   The watts that fill a bar or ring (and turn the icon yellow): Control
+ *   Menu › Style › Bar › Plugin settings › Power ("powerMax" in "bar").
  */
 BarModule {
     id: root
 
+    // Edit mode › Settings opens these (Control Menu).
+    settingsRoute: "style.bar.plugin-settings.power"
     // Own color in colored looks (edit mode can change it).
     tint: "lime"
-    readonly property real maxWatts: typeof BarStyle.settings.powerMax === "number" && BarStyle.settings.powerMax > 0 ? BarStyle.settings.powerMax : 30
+    readonly property real maxWatts: BarStyle.powerMax
     // The battery folder, e.g. /sys/class/power_supply/BAT0 ("" = none).
     property string battery: ""
     // power_now (µW), or current_now (µA) times voltage_now (µV).

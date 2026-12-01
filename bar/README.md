@@ -78,18 +78,23 @@ clipboard (click: clipboard window, right: empty it), colorpicker (click:
 pick with hyprpicker, right: copy the last again), scratchpad (click:
 show / hide), git (click: your Git window on the repo, right: check now),
 timer (click: start / pause, right: reset, scroll: ±5 min), worldclock
-(click: next city), vpn (click: disconnect), failed (click: details in
+(click: next city, right: World clocks settings), vpn (click: disconnect), failed (click: details in
 kitty), displays (click: Setup › Display), ping (click: ping now).
 
-**Settings for single plugins**, in the "bar" group of `state/appearance.json`:
+**Settings for single plugins:** Control Menu › Style › Bar › Plugin
+settings (world clocks, timer, ping, git repo, power, sun location). Get
+there faster with a right click on the world clock, or the Settings button
+(key `S`) in edit mode's inspector. They are saved in the "bar" group of
+`state/appearance.json`, and the defaults are in `BarStyle.qml` (PLUGIN
+SETTINGS):
 
 | Key | Plugin | Default |
 |---|---|---|
 | `clipboardCommand` | clipboard | `["qs", "ipc", "call", "clipboard", "toggle"]` |
-| `gitWorkTree`, `gitDir` | git | `~/.config/quickshell`, `~/.shell-git` (your qsgit; `""` = a normal repo) |
+| `gitWorkTree`, `gitDir` | git | `~/.config/quickshell`, `~/.shell-git` (your qsgit; `""` = a normal repo). The menu lists the repos from your Git window's `state/git.json` |
 | `timerMinutes` | timer | `25` |
 | `worldClocks` | worldclock | `[["NYC", "America/New_York"], ["LON", "Europe/London"], ["TYO", "Asia/Tokyo"]]` |
-| `sunLat`, `sunLon` | sun | the weather location, else Stockholm |
+| `sunLat`, `sunLon` | sun | your own place wins, else the weather location, else Stockholm |
 | `powerMax` | power | `30` (watts that fill a bar or ring) |
 | `pingHost` | ping | `"1.1.1.1"` |
 Middle click on volume mutes the microphone; scroll on workspaces switches.
@@ -161,6 +166,11 @@ Saved per module: `"modules": { "battery": { "display": "ring" }, "clock": { "va
 `displayLabels` and `displayFiles` in `BarStyle.qml`. Every module with a
 value gets it.
 
+**Give a plugin settings:** add the value in `BarStyle.qml` (PLUGIN
+SETTINGS), read it in the plugin, add a row in
+`features/controlmenu/modules/plugins/PluginSettings.qml`, and set
+`settingsRoute` on the plugin so the inspector gets a Settings button.
+
 **Add a variant:** add its name to the module's `variants`; change
 `label` / `icon` for it, or point `customSource` at a file in the
 module's `variants/` folder (it gets `module` set to the module).
@@ -212,6 +222,7 @@ Start: Style › Bar › Edit layout, or `qs ipc call baredit toggle`.
 | `I` | icon and text, icon only, text only |
 | `V` / `Shift+V` | next / previous variant |
 | `D` / `Shift+D` | next / previous display |
+| `S` | the module's settings in the Control Menu (leaves edit mode) |
 | `H` `E` `L` `P` | hover card, slide-out, hover highlight, pulse on/off |
 | `A` | this look on every module |
 | `Backspace` | reset the module |

@@ -8,21 +8,23 @@ import "../../components"
  * ------------------------------------------------------------
  * worldclock: the time in another city.
  *   left click   the next city
+ *   right click  World clocks settings (add, rename, move, remove)
  *   hover        card with every city and how far ahead or behind it is
  * Updated once a minute.
  * Variants (edit mode): City + time (NYC 14:42), Time only.
  *
  * HOW TO MODIFY:
- *   The cities, in "bar" in state/appearance.json: [short name, time zone]
+ *   The cities: right click, or Control Menu › Style › Bar › Plugin
+ *   settings › World clocks (add, rename, move, remove). Saved as
  *     "worldClocks": [["NYC", "America/New_York"], ["TYO", "Asia/Tokyo"]]
- *   Time zone names: timedatectl list-timezones
+ *   in "bar" in state/appearance.json.
  */
 BarModule {
     id: root
 
     // Own color in colored looks (edit mode can change it).
     tint: "purple"
-    readonly property var cities: Array.isArray(BarStyle.settings.worldClocks) && BarStyle.settings.worldClocks.length > 0 ? BarStyle.settings.worldClocks : [["NYC", "America/New_York"], ["LON", "Europe/London"], ["TYO", "Asia/Tokyo"]]
+    readonly property var cities: BarStyle.worldClocks
     // Which city the bar shows (click changes it).
     property int shown: 0
     // Per city: {time: "14:42", day: "Tue", offset: "-0500"}.
@@ -50,6 +52,10 @@ BarModule {
     textIcon: "wld"
     label: root.current ? (root.variant === "city" ? root.city[0] + " " : "") + root.current.time : ""
     clickable: true
+    settingsRoute: "style.bar.plugin-settings.world-clocks"
+    // Right click opens the settings.
+    menuRoute: settingsRoute
+    menuButton: Qt.RightButton
     onClicked: (mouse) => {
         if (mouse.button === Qt.LeftButton)
             root.shown = (root.shown + 1) % root.cities.length;

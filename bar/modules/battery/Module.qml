@@ -39,6 +39,8 @@ BarModule {
     icon: charging ? "󰂄" : icons[Math.min(9, Math.floor(percent / 10))]
     iconColor: charging || percent > 50 ? tintColor : percent > 20 ? BarColors.warning : BarColors.error
     label: percent + "%"
+    // 0-1 for the displays (bar, ring, ...).
+    value: percent / 100
     pulse: !charging && percent <= lowAt
     pulseLabel: "Pulse when low"
 

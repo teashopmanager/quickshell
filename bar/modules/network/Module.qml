@@ -2,6 +2,7 @@
  * network/Module.qml
  * ------------------------------------------------------------
  * Network status through nmcli: ethernet, Wi-Fi name and signal, or off.
+ * Variants (edit mode): Name, Signal (bars), Speed (↓ ↑), IP.
  * Updates as soon as NetworkManager changes something.
  *   left click   internet on / off (all networking: Wi-Fi and ethernet)
  *   right click  Control Menu › Setup › Wi-Fi
@@ -56,12 +57,12 @@ BarModule {
         ssid = "";
         strength = 0;
         if (!networkingOn) {
-            icon = "󰖪";
-            label = "";
+            stateIcon = "󰖪";
+            nameLabel = "";
             isOff = true;
         } else if (isUp("ethernet")) {
-            icon = "󰈀";
-            label = online ? "wired" : "no internet";
+            stateIcon = "󰈀";
+            nameLabel = online ? "wired" : "no internet";
             kind = "Ethernet";
         } else if (isUp("wifi")) {
             // The connected network's line starts with "*".
@@ -70,17 +71,17 @@ BarModule {
             }) ?? "";
             const fields = line.split(":");
             strength = parseInt(fields[1]) || 0;
-            icon = wifiIcons[Math.min(4, Math.floor(strength / 20))];
-            label = fields.slice(2).join(":").replace(/\\:/g, ":");
+            stateIcon = wifiIcons[Math.min(4, Math.floor(strength / 20))];
+            nameLabel = fields.slice(2).join(":").replace(/\\:/g, ":");
             kind = "Wi-Fi";
-            ssid = label;
+            ssid = nameLabel;
         } else if (radio === "disabled") {
-            icon = "󰖪";
-            label = "wifi off";
+            stateIcon = "󰖪";
+            nameLabel = "wifi off";
             isOff = true;
         } else {
-            icon = "󰤮";
-            label = "offline";
+            stateIcon = "󰤮";
+            nameLabel = "offline";
         }
     }
 
@@ -89,8 +90,35 @@ BarModule {
     menuButton: Qt.RightButton
     // Short word instead of the icon in text styles (Terminal).
     textIcon: "net"
-    icon: "󰤮"
-    label: "offline"
+    // From the last nmcli read: the state's glyph and the network's name.
+    property string stateIcon: "󰤮"
+    property string nameLabel: "offline"
+    // ↓ and ↑ in bytes per second (only read for the "speed" variant).
+    property real down: 0
+    property real up: 0
+    property real lastRx: -1
+    property real lastTx: -1
+    readonly property int speedInterval: 2000
+
+    // Bytes per second -> "120K", "2.1M".
+    function speed(bytes) {
+        if (bytes >= 1048576)
+            return (bytes / 1048576).toFixed(1) + "M";
+
+        return Math.round(bytes / 1024) + "K";
+    }
+
+    // name: the network's name (as before) · signal: bars for the Wi-Fi
+    // signal · speed: ↓ and ↑ right now · ip: the local IP address.
+    variants: ["name", "signal", "speed", "ip"]
+    variantLabels: ({
+        "ip": "IP"
+    })
+    // Wi-Fi signal 0-1 for the displays (bar, ring, ...); none when wired.
+    value: root.kind === "Wi-Fi" ? root.strength / 100 : -1
+    customSource: root.variant === "signal" && root.kind === "Wi-Fi" ? Qt.resolvedUrl("variants/Signal.qml") : ""
+    icon: root.variant === "signal" && root.kind === "Wi-Fi" ? "" : root.stateIcon
+    label: root.isOff || root.kind === "" ? root.nameLabel : root.variant === "signal" ? "" : root.variant === "speed" ? "↓" + root.speed(root.down) + " ↑" + root.speed(root.up) : root.variant === "ip" ? (root.address || root.nameLabel) : root.nameLabel
     // Red when switched off, like volume when muted.
     iconColor: root.isOff ? BarColors.error : tintColor
     labelColor: root.isOff ? BarColors.error : BarColors.foreground
@@ -109,7 +137,7 @@ BarModule {
 
             PopoutRow {
                 name: "Connection"
-                value: root.kind !== "" ? root.kind : root.label !== "" ? root.label : "Off"
+                value: root.kind !== "" ? root.kind : root.nameLabel !== "" ? root.nameLabel : "Off"
             }
 
             PopoutRow {
@@ -176,6 +204,41 @@ BarModule {
         repeat: true
         triggeredOnStart: true
         onTriggered: reader.running = true
+    }
+
+    // VARIANTS: speed, bytes in and out of every interface except lo.
+    // Only read while the "speed" variant is chosen.
+    FileView {
+        id: netDev
+
+        path: "/proc/net/dev"
+        onLoaded: {
+            let rx = 0;
+            let tx = 0;
+            for (const line of netDev.text().split("\n").slice(2)) {
+                const [name, data] = line.split(":");
+                if (!data || name.trim() === "lo")
+                    continue;
+
+                const fields = data.trim().split(/\s+/);
+                rx += Number(fields[0]);
+                tx += Number(fields[8]);
+            }
+            if (root.lastRx >= 0) {
+                root.down = Math.max(0, rx - root.lastRx) * 1000 / root.speedInterval;
+                root.up = Math.max(0, tx - root.lastTx) * 1000 / root.speedInterval;
+            }
+            root.lastRx = rx;
+            root.lastTx = tx;
+        }
+    }
+
+    Timer {
+        interval: root.speedInterval
+        running: root.variant === "speed" && root.visible
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: netDev.reload()
     }
 
 }

@@ -25,6 +25,8 @@ BarModule {
     icon: root.muted ? "\u{F036D}" : "\u{F036C}"
     textIcon: "mic"
     label: root.muted ? "" : Math.round(root.volume * 100) + "%"
+    // 0-1 for the displays (bar, ring, ...); muted = empty.
+    value: root.muted ? 0 : Math.min(1, root.volume)
     iconColor: root.muted ? Theme.named("red") : tintColor
     clickable: true
     onClicked: {

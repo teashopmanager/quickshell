@@ -19,6 +19,8 @@ import "../.."
  *   pill       a rounded pill that slides to the active number
  *   ring       dots, a ring slides to the active one
  * The color (edit mode) replaces the accent color in every look.
+ * Variants (edit mode): Numbers, Apps (icons of the open apps instead of
+ * the number), Count (the number and how many windows are on it).
  *
  * HOW TO MODIFY:
  *   ADD A LOOK: add its name to "looks" below, to the comment above and
@@ -39,9 +41,28 @@ Item {
     property bool onColor: false
     // Every look this module has, shown in the edit mode inspector.
     readonly property var looks: ["box", "fill", "text", "underline", "dot", "bracket", "pill", "ring"]
+    // numbers: the number (as before) · apps: the open apps' icons ·
+    // count: the number and how many windows are on it.
+    readonly property var variants: ["numbers", "apps", "count"]
+    readonly property var variantLabels: ({
+    })
+    readonly property string variant: {
+        const own = BarStyle.moduleValue(moduleName, "variant", "");
+        return variants.includes(own) ? own : "numbers";
+    }
+    // Most app icons shown per workspace ("apps").
+    readonly property int maxApps: 3
+    // The chosen look; dots can't hold icons or counts, so "apps" and
+    // "count" draw the dot looks as a sliding pill.
     readonly property string mode: {
         const own = BarStyle.moduleValue(moduleName, "look", "");
-        return looks.includes(own) ? own : BarStyle.workspaceIndicator;
+        const chosen = looks.includes(own) ? own : BarStyle.workspaceIndicator;
+        return variant !== "numbers" && (chosen === "dot" || chosen === "ring") ? "pill" : chosen;
+    }
+
+    // A window's app id / class ("kitty"), for its icon.
+    function appIdOf(toplevel) {
+        return toplevel?.wayland?.appId || toplevel?.lastIpcObject?.class || "";
     }
     // The accent color, or the color chosen in edit mode.
     readonly property color accent: BarColors.named(BarStyle.moduleValue(moduleName, "color", "accent"))
@@ -171,7 +192,15 @@ Item {
                 onIsActiveChanged: claim()
                 Component.onCompleted: claim()
                 // ---- Size ----
-                width: root.mode === "ring" ? 16 : root.mode === "dot" ? 14 : root.vertical ? BarStyle.workspaceSize : root.mode === "bracket" ? label.implicitWidth + 2 : Math.max(BarStyle.workspaceSize, label.implicitWidth + 8)
+                // The workspace's windows (for "apps" and "count").
+                readonly property var windows: root.variant === "numbers" ? [] : Array.from(modelData.toplevels?.values ?? [])
+                readonly property var appIcons: root.variant !== "apps" ? [] : windows.map((t) => {
+                    return BarApps.icon(root.appIdOf(t));
+                }).filter((path, index, all) => {
+                    return path !== "" && all.indexOf(path) === index;
+                }).slice(0, root.maxApps)
+
+                width: root.mode === "ring" ? 16 : root.mode === "dot" ? 14 : root.vertical ? Math.max(BarStyle.workspaceSize, content.implicitWidth + 4) : root.mode === "bracket" ? content.implicitWidth + 2 : Math.max(BarStyle.workspaceSize, content.implicitWidth + 8)
                 height: root.dots && root.vertical ? (root.mode === "ring" ? 16 : 14) : root.mode === "underline" && !root.vertical ? BarStyle.moduleHeight : BarStyle.workspaceSize
                 // ---- Background ----
                 radius: ["box", "underline"].includes(root.mode) ? 0 : Math.max(0, BarStyle.radius - 2)
@@ -179,23 +208,63 @@ Item {
                 border.width: root.mode === "box" && (isActive || hovered) ? 1 : 0
                 border.color: BarColors.surface
 
-                // ---- Number ----
-                Text {
-                    id: label
+                // ---- Number, app icons, window count ----
+                Row {
+                    id: content
 
                     visible: !root.dots
                     anchors.centerIn: parent
-                    text: root.mode !== "bracket" ? button.modelData.id : button.isActive ? "[" + button.modelData.id + "]" : " " + button.modelData.id + " "
-                    color: root.onColor ? (root.mode === "pill" && button.isActive ? BarColors.foreground : BarColors.onAccent) : ["fill", "pill"].includes(root.mode) && button.isActive ? BarColors.onAccent : ["text", "underline", "bracket"].includes(root.mode) && button.isActive ? root.accent : button.isActive || button.hovered ? BarColors.foreground : BarColors.muted
-                    font.bold: root.mode !== "box" && button.isActive
-                    font.family: BarStyle.font
-                    font.pixelSize: BarStyle.fontSize
+                    spacing: 2
 
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: BarStyle.anim(180)
+                    Text {
+                        id: label
+
+                        // "apps" shows the icons instead, when there are any.
+                        visible: button.appIcons.length === 0
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.mode !== "bracket" ? button.modelData.id : button.isActive ? "[" + button.modelData.id + "]" : " " + button.modelData.id + " "
+                        color: root.onColor ? (root.mode === "pill" && button.isActive ? BarColors.foreground : BarColors.onAccent) : ["fill", "pill"].includes(root.mode) && button.isActive ? BarColors.onAccent : ["text", "underline", "bracket"].includes(root.mode) && button.isActive ? root.accent : button.isActive || button.hovered ? BarColors.foreground : BarColors.muted
+                        font.bold: root.mode !== "box" && button.isActive
+                        font.family: BarStyle.font
+                        font.pixelSize: BarStyle.fontSize
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: BarStyle.anim(180)
+                            }
+
                         }
 
+                    }
+
+                    // "apps": one icon per app on the workspace.
+                    Repeater {
+                        model: button.appIcons
+
+                        delegate: Image {
+                            required property string modelData
+
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: BarStyle.iconSize
+                            height: BarStyle.iconSize
+                            source: modelData
+                            sourceSize.width: BarStyle.iconSize * 2
+                            sourceSize.height: BarStyle.iconSize * 2
+                            asynchronous: true
+                            opacity: button.isActive || button.hovered ? 1 : 0.6
+                        }
+
+                    }
+
+                    // "count": how many windows, small and raised.
+                    Text {
+                        visible: root.variant === "count" && button.windows.length > 0
+                        anchors.top: parent.top
+                        text: button.windows.length
+                        color: label.color
+                        opacity: 0.75
+                        font.family: BarStyle.font
+                        font.pixelSize: Math.max(8, BarStyle.fontSize - 3)
                     }
 
                 }

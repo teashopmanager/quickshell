@@ -41,6 +41,8 @@ BarModule {
     textIcon: "bri"
     icon: percent >= 80 ? "󰃠" : percent >= 60 ? "󰃟" : percent >= 40 ? "󰃞" : percent >= 20 ? "󰃝" : "󰃜"
     label: percent + "%"
+    // 0-1 for the displays (bar, ring, ...).
+    value: percent / 100
     onScrolled: (delta) => {
         Quickshell.execDetached(["brightnessctl", "-q", "set", delta > 0 ? "5%+" : "5%-"]);
         readSoon.restart();

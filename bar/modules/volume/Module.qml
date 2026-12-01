@@ -33,6 +33,8 @@ BarModule {
     icon: muted ? "󰖁" : volume < 34 ? "󰕿" : volume < 67 ? "󰖀" : "󰕾"
     iconColor: muted ? BarColors.error : tintColor
     label: muted ? "" : volume + "%"
+    // 0-1 for the displays (bar, ring, ...); muted = empty.
+    value: muted ? 0 : volume / 100
     labelColor: muted ? BarColors.error : BarColors.foreground
     clickable: true
 

@@ -174,6 +174,28 @@ Singleton {
         "ring": "Ring",
         "bracket": "Bracket"
     })
+    // How a module with a value can be drawn (edit mode › Display), in menu order.
+    readonly property var moduleDisplays: ["text", "bar", "bartext", "ring", "dots", "steps", "graph"]
+    readonly property var displayLabels: ({
+        "text": "Text",
+        "bar": "Bar",
+        "bartext": "Bar + text",
+        "ring": "Ring",
+        "dots": "Dots",
+        "steps": "Steps",
+        "graph": "Graph"
+    })
+    // The file in components/displays/ that draws each one ("text" has none).
+    // ADD A DISPLAY: add a file there (value 0-1, color, optional history),
+    // its name above and here.
+    readonly property var displayFiles: ({
+        "bar": "Bar",
+        "bartext": "Bar",
+        "ring": "Ring",
+        "dots": "Dots",
+        "steps": "Steps",
+        "graph": "Graph"
+    })
     // Theme color names a module can take ("accent" = the theme's accent).
     readonly property var moduleColors: ["accent", "red", "orange", "yellow", "lime", "green", "teal", "cyan", "sky", "blue", "purple", "magenta", "pink"]
     // What a module shows: icon and text, only the icon, or only the text.

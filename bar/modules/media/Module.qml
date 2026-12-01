@@ -15,6 +15,9 @@ import "../../components"
  *   scroll       next / previous song
  *   hover        previous / next buttons slide out, and a card with the
  *                cover, the album and how far into the song it is
+ * Variants (edit mode): Text, Cover (the cover instead of the icon, just
+ * the title), Progress (a line under it), Equalizer (moving bars while
+ * playing), Icon only.
  * Shows the playing player first. Hidden when nothing is open.
  * "artist – title" scrolls like a band when it is wider than
  * "mediaWidth" in "bar" in state/appearance.json (default 180 px);
@@ -33,10 +36,16 @@ BarModule {
         return part;
     }).join(" – ") : ""
 
+    variants: ["text", "cover", "progress", "equalizer", "icon"]
+    variantLabels: ({
+        "icon": "Icon only"
+    })
     visible: root.player !== null
     icon: root.player && root.player.isPlaying ? "\u{F075A}" : "\u{F03E4}"
+    iconSource: root.variant === "cover" ? (root.player?.trackArtUrl ?? "") : ""
+    customSource: root.variant === "equalizer" ? Qt.resolvedUrl("variants/Equalizer.qml") : ""
     textIcon: "mus"
-    label: root.text
+    label: root.variant === "icon" ? "" : root.variant === "cover" ? (root.player?.trackTitle || root.text) : root.text
     maxLabelWidth: Appearance.data?.bar?.mediaWidth ?? 180
     scrollSpeed: Appearance.data?.bar?.mediaScrollSpeed ?? 30
     // ms standing still at the start of each round (0 = never stops).
@@ -192,6 +201,35 @@ BarModule {
 
         }
 
+    }
+
+    // VARIANTS: progress, a line under the module that fills with the song.
+    Rectangle {
+        visible: root.variant === "progress" && (root.player?.lengthSupported ?? false)
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - BarStyle.modulePadding * 2
+        height: 2
+        radius: 1
+        color: BarColors.border
+
+        Rectangle {
+            width: parent.width * Math.min(1, (root.player?.position ?? 0) / Math.max(1, root.player?.length ?? 1))
+            height: parent.height
+            radius: parent.radius
+            color: root.onColor ? BarColors.onAccent : root.paint
+        }
+
+    }
+
+    // MPRIS doesn't send the position while playing: ask once a second,
+    // only for the progress line.
+    Timer {
+        interval: 1000
+        repeat: true
+        running: root.variant === "progress" && root.visible && (root.player?.isPlaying ?? false)
+        onTriggered: root.player.positionChanged()
     }
 
 }

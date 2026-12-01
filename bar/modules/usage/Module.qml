@@ -57,6 +57,8 @@ BarModule {
     clickable: true
     icon: showMemory ? "󰍛" : "󰻠"
     label: showMemory ? memUsedGb.toFixed(1) + "G" : cpuPercent + "%"
+    // 0-1 for the displays (bar, ring, graph, ...): CPU or memory.
+    value: percent / 100
     iconColor: percent >= 90 ? BarColors.error : percent >= 70 ? BarColors.warning : tintColor
     onClicked: showMemory = !showMemory
 

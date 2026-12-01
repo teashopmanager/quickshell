@@ -17,6 +17,8 @@ import "../../components"
  * ("bar": { "clock24", "clockSeconds" } in state/appearance.json).
  *
  * In every look except "plain" it has a clock icon.
+ * Variants (edit mode): Digital, Stacked, Words ("sju över åtta"),
+ * Analog, Binary, Date + time. Drawn ones are files in variants/.
  *   hover  the date slides out, and a calendar with week numbers opens
  *          (‹ › change month, click the month name to go back to today)
  *
@@ -38,8 +40,49 @@ BarModule {
         return (BarStyle.clock24 ? "HH:mm" : "h:mm") + (seconds ? ":ss" : "") + (BarStyle.clock24 ? "" : " AP");
     }
 
-    label: Qt.formatDateTime(clock.date, root.format)
-    icon: root.look === "plain" ? "" : "\u{F0150}"
+    // The time, also read by the drawn variants (variants/*.qml).
+    readonly property date now: clock.date
+
+    // Swedish words for 1-20 (15 is "kvart"), and the hours 1-12.
+    readonly property var numberWords: ["", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio", "elva", "tolv", "tretton", "fjorton", "kvart", "sexton", "sjutton", "arton", "nitton", "tjugo"]
+    readonly property var hourWords: ["tolv", "ett", "två", "tre", "fyra", "fem", "sex", "sju", "åtta", "nio", "tio", "elva"]
+
+    // 20:07 -> "sju över åtta", 20:25 -> "fem i halv nio", 20:45 -> "kvart i nio".
+    function words(date) {
+        const m = date.getMinutes();
+        const hour = (h) => {
+            return root.hourWords[h % 12];
+        };
+        const h = date.getHours();
+        if (m === 0)
+            return "prick " + hour(h);
+
+        if (m <= 20)
+            return root.numberWords[m] + " över " + hour(h);
+
+        if (m < 30)
+            return root.numberWords[30 - m] + " i halv " + hour(h + 1);
+
+        if (m === 30)
+            return "halv " + hour(h + 1);
+
+        if (m < 40)
+            return root.numberWords[m - 30] + " över halv " + hour(h + 1);
+
+        return root.numberWords[60 - m] + " i " + hour(h + 1);
+    }
+
+    // digital: 20:07 · stacked: 20 over 07 · words: "sju över åtta" ·
+    // analog: a small clock face · binary: the digits as dots ·
+    // datetime: "tis 1 dec  20:07". Drawn ones are files in variants/.
+    variants: ["digital", "stacked", "words", "analog", "binary", "datetime"]
+    variantLabels: ({
+        "datetime": "Date + time"
+    })
+    readonly property bool drawn: ["stacked", "analog", "binary"].includes(root.variant)
+    customSource: root.drawn ? Qt.resolvedUrl("variants/" + root.variant.charAt(0).toUpperCase() + root.variant.slice(1) + ".qml") : ""
+    label: root.variant === "words" ? root.words(clock.date) : root.variant === "datetime" ? clock.date.toLocaleDateString(Qt.locale(), "ddd d MMM") + "  " + Qt.formatDateTime(clock.date, root.format) : root.drawn ? "" : Qt.formatDateTime(clock.date, root.format)
+    icon: root.look === "plain" || root.drawn ? "" : "\u{F0150}"
     alwaysLabel: true
     bold: BarStyle.clockStyle === "text"
     labelColor: BarStyle.clockStyle === "text" ? BarColors.accent : BarColors.foreground

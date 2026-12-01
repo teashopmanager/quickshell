@@ -26,6 +26,8 @@ BarModule {
     icon: "\u{F050F}"
     textIcon: "tmp"
     label: root.celsius + "°"
+    // 0-1 for the displays: 0-100 °C.
+    value: Math.max(0, Math.min(1, root.celsius / 100))
     iconColor: root.celsius >= root.hotAt ? Theme.named("red") : root.celsius >= root.warmAt ? Theme.named("yellow") : tintColor
     labelColor: root.celsius >= root.hotAt ? Theme.named("red") : BarColors.foreground
 

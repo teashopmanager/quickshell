@@ -69,6 +69,45 @@ Item {
     property string textIcon: ""
     // The module's folder name ("volume"), set by BarGroup.
     property string moduleName: ""
+    // An image instead of the glyph: an app icon, a cover ("" = the glyph).
+    property string iconSource: ""
+    // ============================================================
+    // DISPLAY (edit mode › Display): how the value is drawn
+    // ============================================================
+    // The module's value from 0 to 1 (battery 64 % = 0.64), -1 = none.
+    // With a value it can be drawn as a bar, ring, dots, steps or graph;
+    // each one is a file in components/displays/.
+    property real value: -1
+    // The last values, newest last (for "graph").
+    property var history: []
+    readonly property int historyLength: 10
+    // The display chosen in edit mode, "text" = icon and value as before.
+    readonly property string display: {
+        const own = BarStyle.moduleValue(moduleName, "display", "");
+        return value >= 0 && BarStyle.moduleDisplays.includes(own) ? own : "text";
+    }
+    // Displays that replace the text, or the icon.
+    readonly property bool displayHidesLabel: ["bar", "dots", "steps"].includes(display)
+    readonly property bool displayHidesIcon: display === "ring"
+    // ============================================================
+    // VARIANTS (edit mode › Variant): the module's own ways to show itself
+    // ============================================================
+    // Variant names, the first is the default, e.g. ["digital", "analog"].
+    // The module changes its label/icon for each; one that needs drawing
+    // sets customSource to a QML file in its own folder.
+    property var variants: []
+    // Names shown in edit mode ({ "datetime": "Date + time" }); else the
+    // name with a capital letter.
+    property var variantLabels: ({
+    })
+    readonly property string variant: {
+        const own = BarStyle.moduleValue(moduleName, "variant", "");
+        return variants.includes(own) ? own : (variants.length > 0 ? variants[0] : "");
+    }
+    // Drawn after the icon (an analog clock face, equalizer bars). Set it
+    // with Qt.resolvedUrl("variants/Analog.qml") in the module, so the
+    // path is the module's own. The item gets "module" set to this module.
+    property url customSource: ""
     // ============================================================
     // LOOK (per module in edit mode, else the style's "look")
     // ============================================================
@@ -156,9 +195,9 @@ Item {
     readonly property bool pulseOn: pulse && BarStyle.animate && BarStyle.moduleValue(moduleName, "pulse", true) !== false
     // Background highlight under the mouse (clickable modules only).
     readonly property bool hoverOn: clickable && BarStyle.hoverHighlight && BarStyle.moduleValue(moduleName, "hover", true) !== false
-    readonly property bool hasIcon: icon !== "" && !(show === "text" && hasLabel)
+    readonly property bool hasIcon: (icon !== "" || iconSource !== "") && !(show === "text" && hasLabel) && !displayHidesIcon
     readonly property bool hasLabel: label !== "" && (BarStyle.showLabels || alwaysLabel)
-    readonly property bool showLabel: hasLabel && !(show === "icon" && icon !== "")
+    readonly property bool showLabel: hasLabel && !(show === "icon" && (icon !== "" || iconSource !== "")) && !displayHidesLabel
     readonly property bool useTextIcon: BarStyle.textIcons && textIcon !== ""
     // ============================================================
     // LOOKS: colors and shapes
@@ -224,6 +263,12 @@ Item {
     onHoveredChanged: updatePopout()
     onPopoutHoveredChanged: updatePopout()
     onPopoutOnChanged: updatePopout()
+    // Keeps the last historyLength values for the "graph" display.
+    onValueChanged: {
+        if (value >= 0)
+            history = history.concat([value]).slice(-historyLength);
+
+    }
 
     // Size changes (a longer value, a look with a chip) glide instead of jump.
     Behavior on implicitWidth {
@@ -387,8 +432,10 @@ Item {
             id: iconBox
 
             visible: root.hasIcon
-            implicitWidth: root.hasChip ? root.chipSize : root.iconIsDot ? 8 : iconText.implicitWidth
-            implicitHeight: root.hasChip ? root.chipSize : root.iconIsDot ? 8 : iconText.implicitHeight
+            readonly property int imageSize: root.hasChip ? root.chipSize - 6 : BarStyle.iconSize + 2
+
+            implicitWidth: root.hasChip ? root.chipSize : root.iconIsDot ? 8 : root.iconSource !== "" ? imageSize : iconText.implicitWidth
+            implicitHeight: root.hasChip ? root.chipSize : root.iconIsDot ? 8 : root.iconSource !== "" ? imageSize : iconText.implicitHeight
 
             // LOOKS: chip and filled.
             Rectangle {
@@ -430,10 +477,24 @@ Item {
 
             }
 
+            // An image instead of the glyph (iconSource).
+            Image {
+                visible: root.iconSource !== "" && !root.iconIsDot
+                anchors.centerIn: parent
+                width: iconBox.imageSize
+                height: iconBox.imageSize
+                source: root.iconSource
+                sourceSize.width: iconBox.imageSize * 2
+                sourceSize.height: iconBox.imageSize * 2
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                smooth: true
+            }
+
             Text {
                 id: iconText
 
-                visible: !root.iconIsDot
+                visible: !root.iconIsDot && root.iconSource === ""
                 anchors.centerIn: parent
                 text: root.useTextIcon ? root.textIcon : root.icon
                 color: root.shownIconColor
@@ -449,6 +510,42 @@ Item {
 
             }
 
+        }
+
+        // VARIANTS: the module's own drawing (customSource).
+        Loader {
+            id: customLoader
+
+            active: root.customSource.toString() !== ""
+            visible: active
+            source: root.customSource
+            onLoaded: {
+                if ("module" in item)
+                    item.module = root;
+
+            }
+        }
+
+        // DISPLAY: the value as a bar, ring, ... (components/displays/<Name>.qml).
+        Loader {
+            id: displayLoader
+
+            active: root.display !== "text"
+            visible: active
+            source: active ? Qt.resolvedUrl("displays/" + BarStyle.displayFiles[root.display] + ".qml") : ""
+            onLoaded: {
+                item.value = Qt.binding(() => {
+                    return root.value;
+                });
+                item.color = Qt.binding(() => {
+                    return root.onColor ? BarColors.onAccent : root.paint;
+                });
+                if ("history" in item)
+                    item.history = Qt.binding(() => {
+                    return root.history;
+                });
+
+            }
         }
 
         // Label. With maxLabelWidth set and a longer text, it scrolls

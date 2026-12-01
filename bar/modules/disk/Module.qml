@@ -25,6 +25,8 @@ BarModule {
     icon: "\u{F02CA}"
     textIcon: "dsk"
     label: root.free
+    // 0-1 for the displays: how full the disk is.
+    value: root.usedPercent / 100
     iconColor: root.usedPercent >= root.fullAt ? Theme.named("red") : tintColor
 
     // "Avail Use%" for the mount, e.g. "1.4T 21%".

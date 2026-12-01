@@ -177,6 +177,11 @@ Item {
         BarPopout {
             module: root
             content: inspector
+            // The inspector gets the keyboard from Hyprland, so it passes
+            // the edit mode keys on (same as the bar does).
+            keyHandler: (event) => {
+                return BarEditor.handleKey(event.key, event.modifiers, root.screenName);
+            }
         }
 
     }

@@ -12,6 +12,8 @@
  *
  * NOTE: the content Component is loaded inside the card; it can use
  * PopoutRow for "name  value" lines, or anything else.
+ * Hyprland gives the keyboard to a popup that opens over a bar that has
+ * it, so a card with keyHandler (the inspector) takes the keys itself.
  */
 import ".."
 import "../../appearance"
@@ -27,6 +29,10 @@ PopupWindow {
     property Component content: null
     // px between the module and the card.
     property int gap: 6
+    // Called with every key pressed while the card has the keyboard
+    // (edit mode's inspector); returns true when it used the key.
+    // null = the card ignores keys (hover cards).
+    property var keyHandler: null
     readonly property bool hovered: hoverHandler.hovered
     readonly property string position: BarStyle.position
 
@@ -60,6 +66,23 @@ PopupWindow {
 
         HoverHandler {
             id: hoverHandler
+        }
+
+        // Keys, when keyHandler is set (see above).
+        Item {
+            id: keys
+
+            focus: root.keyHandler !== null
+            Component.onCompleted: {
+                if (root.keyHandler !== null)
+                    keys.forceActiveFocus();
+
+            }
+            Keys.onPressed: (event) => {
+                if (root.keyHandler !== null && root.keyHandler(event))
+                    event.accepted = true;
+
+            }
         }
 
         Loader {

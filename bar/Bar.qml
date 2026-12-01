@@ -66,12 +66,34 @@ Scope {
             implicitHeight: bar.vertical ? 0 : BarStyle.thickness + bar.margin
             implicitWidth: bar.vertical ? BarStyle.thickness + bar.margin : 0
 
-            // Edit mode keys (Tab, 1-9, C, I, A, Backspace, Esc): see BarEditor.handleKey.
+            // Edit mode keys (Tab, 1-9, C, I, H, E, P, L, A, Backspace, Esc):
+            // see BarEditor.handleKey. The inspector card handles them too
+            // while it has the keyboard (BarPopout keyHandler).
             Item {
+                id: keyCatcher
+
                 focus: true
                 Keys.onPressed: (event) => {
                     if (BarEditor.active && BarEditor.handleKey(event.key, event.modifiers, bar.modelData.name))
                         event.accepted = true;
+                }
+
+                // Takes the keys back when edit mode starts and when the
+                // inspector closes (its popup had them).
+                Connections {
+                    function onActiveChanged() {
+                        if (BarEditor.active)
+                            keyCatcher.forceActiveFocus();
+
+                    }
+
+                    function onSelectedChanged() {
+                        if (BarEditor.active && BarEditor.selected === null)
+                            keyCatcher.forceActiveFocus();
+
+                    }
+
+                    target: BarEditor
                 }
             }
 

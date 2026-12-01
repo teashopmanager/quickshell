@@ -14,14 +14,17 @@ import "../../components"
  * shows the last 10.
  *
  * HOW TO MODIFY:
- *   "pingHost": "1.1.1.1" in "bar" in state/appearance.json; interval below.
+ *   The host: Control Menu › Style › Bar › Plugin settings › Ping
+ *   ("pingHost" in state/bar.json); the interval below.
  */
 BarModule {
     id: root
 
+    // Edit mode › Settings opens these (Control Menu).
+    settingsRoute: "style.bar.plugin-settings.ping"
     // Own color in colored looks (edit mode can change it).
     tint: "sky"
-    readonly property string host: BarStyle.settings.pingHost ?? "1.1.1.1"
+    readonly property string host: BarStyle.pingHost
     readonly property int interval: 30000
     // ms of the last answer, -1 = no answer.
     property real last: -1

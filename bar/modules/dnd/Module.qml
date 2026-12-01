@@ -8,8 +8,8 @@ import "../../components"
  * dnd: Do Not Disturb for notifications.
  *   left click   on / off
  *   right click  Notification Center (Control Menu › Trigger › Notifications)
- * Reads and writes "notifications": { "doNotDisturb": ... } in
- * state/appearance.json, like the Notification Center.
+ * Reads and writes "doNotDisturb" in state/notifications.json, like the
+ * Notification Center.
  *
  * HOW TO MODIFY:
  * - Change where right click leads: edit menuRoute (labels in lowercase,

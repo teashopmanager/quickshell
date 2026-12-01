@@ -20,7 +20,7 @@ import "../../components"
  * playing), Icon only.
  * Shows the playing player first. Hidden when nothing is open.
  * "artist – title" scrolls like a band when it is wider than
- * "mediaWidth" in "bar" in state/appearance.json (default 180 px);
+ * "mediaWidth" in state/bar.json (default 180 px);
  * "mediaScrollSpeed" sets the speed in px per second (default 30).
  */
 BarModule {

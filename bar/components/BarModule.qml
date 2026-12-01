@@ -161,6 +161,9 @@ Item {
     property string menuRoute: ""
     // The button that opens menuRoute; every other click goes to onClicked.
     property int menuButton: Qt.LeftButton
+    // Control Menu route with this module's settings ("" = none). Edit
+    // mode's inspector shows a Settings button that opens it.
+    property string settingsRoute: ""
     // ============================================================
     // EXPAND AND POPOUT
     // ============================================================

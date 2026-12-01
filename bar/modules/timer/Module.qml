@@ -15,14 +15,17 @@ import "../../components"
  * Variants (edit mode): Countdown (18:42), Minutes (19m).
  *
  * HOW TO MODIFY:
- *   The start time: "timerMinutes": 25 in "bar" in state/appearance.json.
+ *   The start time: Control Menu › Style › Bar › Plugin settings › Timer
+ *   ("timerMinutes": 25 in state/bar.json).
  */
 BarModule {
     id: root
 
+    // Edit mode › Settings opens these (Control Menu).
+    settingsRoute: "style.bar.plugin-settings.timer"
     // Own color in colored looks (edit mode can change it).
     tint: "orange"
-    readonly property int startMinutes: Number.isInteger(BarStyle.settings.timerMinutes) && BarStyle.settings.timerMinutes > 0 ? BarStyle.settings.timerMinutes : 25
+    readonly property int startMinutes: BarStyle.timerMinutes
     // Seconds the countdown starts from, and seconds left.
     property int total: root.startMinutes * 60
     property int remaining: root.total

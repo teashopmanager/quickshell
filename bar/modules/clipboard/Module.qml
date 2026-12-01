@@ -14,8 +14,8 @@ import "../../components"
  * Variants (edit mode): Preview, Kind (just the icon / color dot).
  *
  * HOW TO MODIFY:
- *   openCommand: what left click runs; set "clipboardCommand" in "bar" in
- *   state/appearance.json to the command that opens your clipboard window,
+ *   openCommand: what left click runs; set "clipboardCommand" in
+ *   state/bar.json to the command that opens your clipboard window,
  *   e.g. ["qs", "ipc", "call", "clipboard", "toggle"].
  *   previewLength: characters shown in the bar.
  *

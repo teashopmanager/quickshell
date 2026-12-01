@@ -9,6 +9,8 @@
  * - Search words are matched separately: "stock" finds Europe/Stockholm,
  *   "america new" finds America/New_York.
  * - Enter or click sets the timezone (Quickshell then restarts).
+ * - Pick mode (open(zone, true)): Enter or click only sends picked(zone)
+ *   and changes nothing, e.g. to add a city to the bar's world clock.
  * - Left with an empty search goes back to the Control Menu.
  *
  * HOW TO MODIFY:
@@ -16,7 +18,8 @@
  * - Change the setting itself in datetime/datetime.sh.
  *
  * NOTE:
- * - Opened by DateTime.qml through open(current).
+ * - Opened by DateTime.qml through open(current), and in pick mode by
+ *   plugins/PluginSettings.qml (World clocks › Add city).
  */
 
 import "../../../../appearance" as Style
@@ -39,6 +42,10 @@ Scope {
     property var zones: []
     // The timezone in use when the window opened.
     property string current: ""
+    // Pick mode: choosing only sends picked(zone), nothing is set.
+    property bool pickOnly: false
+    // Title in pick mode, e.g. "Add city".
+    property string pickTitle: "Pick a time zone"
     // Current search text and selected row.
     property string query: ""
     property int selectedIndex: 0
@@ -60,9 +67,13 @@ Scope {
 
     // Emitted when the user wants to go back to the Control Menu.
     signal backRequested()
+    // Emitted in pick mode with the chosen zone ("Australia/Sydney").
+    signal picked(string zone)
 
-    // Opens the window with the current timezone selected.
-    function open(currentZone) {
+    // Opens the window with the current timezone selected; pick = true
+    // only picks a zone (see pickOnly).
+    function open(currentZone, pick) {
+        root.pickOnly = pick === true;
         root.current = currentZone || "";
         root.query = "";
         searchField.clear();
@@ -102,6 +113,10 @@ Scope {
             return ;
 
         root.close();
+        if (root.pickOnly) {
+            root.picked(zone);
+            return ;
+        }
         console.log("TimezoneWindow: setting", zone, "with", root.script);
         if (zone === root.current || setProcess.running)
             return ;
@@ -172,7 +187,7 @@ Scope {
                 Common.CustomText {
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    text: "\u{F01E7}  Timezone"
+                    text: "\u{F01E7}  " + (root.pickOnly ? root.pickTitle : "Timezone")
                     font.pixelSize: Style.Theme.fontLarge
                     font.weight: Font.Bold
                     wrapMode: Text.NoWrap
@@ -286,7 +301,7 @@ Scope {
             Common.KeyHints {
                 Layout.fillWidth: true
                 leftText: "↑ ↓ Navigate  ·  ← Back"
-                rightText: "Enter Set timezone  ·  Esc Close"
+                rightText: (root.pickOnly ? "Enter Pick" : "Enter Set timezone") + "  ·  Esc Close"
             }
 
         }

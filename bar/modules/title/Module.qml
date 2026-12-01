@@ -8,7 +8,7 @@ import "../../components"
  * ------------------------------------------------------------
  * The focused window's title.
  * Hidden in styles with "title: false".
- * Settings in "bar" in state/appearance.json:
+ * Settings in state/bar.json:
  *   "titleFit": false       ignore the space between the sides (default true:
  *                           a long title gets shorter instead of covering them)
  *   "titleMaxLength": 50    cut after this many characters (default: no limit)

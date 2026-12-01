@@ -12,7 +12,7 @@
  *   ([Style, Position].concat(pluginsModule.rows)), so there is no
  *   separate Plugins level in between.
  * - refresh() reads bar/modules/ again, so new plugin folders show up.
- * - Routes: style.bar.behavior, style.bar.plugins, style.bar.edit-layout,
+ * - Routes: style.bar.behavior, style.bar.plugin-settings, style.bar.plugins, style.bar.edit-layout,
  *   style.bar.reset-layout, style.bar.saved-bars
  */
 
@@ -24,7 +24,7 @@ Scope {
     id: root
 
     // Rows added to Style › Bar.
-    property var rows: [behavior, pluginList, {
+    property var rows: [behavior, pluginSettings, pluginList, {
         "icon": "\u{F03EB}",
         "label": "Edit layout",
         "description": "Drag modules to new places on the bar",
@@ -51,6 +51,11 @@ Scope {
     // Animations, hover cards, hover sliders, card delay.
     BarBehavior {
         id: behavior
+    }
+
+    // World clocks, timer, ping, git repo, power, sun location.
+    PluginSettings {
+        id: pluginSettings
     }
 
     // Every module with an on/off switch.

@@ -17,8 +17,9 @@ import "../../components"
  * Dot (only the icon; yellow when something is not committed).
  *
  * HOW TO MODIFY:
- *   Which repo, in "bar" in state/appearance.json. The default is your
- *   qsgit: history in ~/.shell-git, files in ~/.config/quickshell.
+ *   Which repo: Control Menu › Style › Bar › Plugin settings › Git repo,
+ *   or in state/bar.json. The default is your qsgit:
+ *   history in ~/.shell-git, files in ~/.config/quickshell.
  *     "gitWorkTree": "~/.config/quickshell"      the files
  *     "gitDir": "~/.shell-git"                    the history ("" = a normal
  *                                                 repo with .git inside)
@@ -26,11 +27,13 @@ import "../../components"
 BarModule {
     id: root
 
+    // Edit mode › Settings opens these (Control Menu).
+    settingsRoute: "style.bar.plugin-settings.git-repo"
     // Own color in colored looks (edit mode can change it).
     tint: "green"
     readonly property string home: Quickshell.env("HOME")
-    readonly property string workTree: String(BarStyle.settings.gitWorkTree ?? "~/.config/quickshell").replace(/^~/, root.home)
-    readonly property string gitDir: String(BarStyle.settings.gitDir ?? "~/.shell-git").replace(/^~/, root.home)
+    readonly property string workTree: BarStyle.gitWorkTree.replace(/^~/, root.home)
+    readonly property string gitDir: BarStyle.gitDir.replace(/^~/, root.home)
     // git with the right repo, like your qsgit.
     readonly property var git: root.gitDir !== "" ? ["git", "--git-dir=" + root.gitDir, "--work-tree=" + root.workTree] : ["git", "-C", root.workTree]
     property string branch: ""

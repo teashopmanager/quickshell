@@ -29,9 +29,14 @@ BarModule {
     property bool networkingOn: true
     // True when networking or the Wi-Fi radio is switched off; draws the module red.
     property bool isOff: false
+    // For the hover card: "Wi-Fi", "Ethernet" or "", network name, signal % and IP.
+    property string kind: ""
+    property string ssid: ""
+    property int strength: 0
+    property string address: ""
 
     function parse(text) {
-        const [devices, wifiList, radio, connectivity, networking] = text.split("---\n").map((part) => {
+        const [devices, wifiList, radio, connectivity, networking, route] = text.split("---\n").map((part) => {
             return part.trim();
         });
         const deviceLines = devices.split("\n").map((line) => {
@@ -45,6 +50,11 @@ BarModule {
         const online = connectivity === "full";
         networkingOn = networking === "enabled";
         isOff = false;
+        // "1.1.1.1 via 10.0.0.1 dev wlan0 src 10.0.0.24 ..." -> "10.0.0.24".
+        address = ((route ?? "").match(/src (\S+)/) || [])[1] ?? "";
+        kind = "";
+        ssid = "";
+        strength = 0;
         if (!networkingOn) {
             icon = "󰖪";
             label = "";
@@ -52,15 +62,18 @@ BarModule {
         } else if (isUp("ethernet")) {
             icon = "󰈀";
             label = online ? "wired" : "no internet";
+            kind = "Ethernet";
         } else if (isUp("wifi")) {
             // The connected network's line starts with "*".
             const line = wifiList.split("\n").find((entry) => {
                 return entry.startsWith("*");
             }) ?? "";
             const fields = line.split(":");
-            const signal = parseInt(fields[1]) || 0;
-            icon = wifiIcons[Math.min(4, Math.floor(signal / 20))];
+            strength = parseInt(fields[1]) || 0;
+            icon = wifiIcons[Math.min(4, Math.floor(strength / 20))];
             label = fields.slice(2).join(":").replace(/\\:/g, ":");
+            kind = "Wi-Fi";
+            ssid = label;
         } else if (radio === "disabled") {
             icon = "󰖪";
             label = "wifi off";
@@ -89,10 +102,48 @@ BarModule {
 
     }
 
+    // Network, signal and IP on hover.
+    popout: Component {
+        Column {
+            spacing: 2
+
+            PopoutRow {
+                name: "Connection"
+                value: root.kind !== "" ? root.kind : root.label !== "" ? root.label : "Off"
+            }
+
+            PopoutRow {
+                visible: root.ssid !== ""
+                name: "Network"
+                value: root.ssid
+            }
+
+            PopoutRow {
+                visible: root.kind === "Wi-Fi"
+                name: "Signal"
+                value: root.strength + " %"
+            }
+
+            PopoutRow {
+                visible: root.address !== ""
+                name: "IP address"
+                value: root.address
+            }
+
+            PopoutRow {
+                name: "Click"
+                value: root.networkingOn ? "turn off" : "turn on"
+                valueColor: BarColors.muted
+            }
+
+        }
+
+    }
+
     Process {
         id: reader
 
-        command: ["sh", "-c", "nmcli -t -f TYPE,STATE device; echo ---; " + "nmcli -t -f IN-USE,SIGNAL,SSID device wifi list --rescan no; echo ---; " + "nmcli radio wifi; echo ---; " + "nmcli networking connectivity; echo ---; " + "nmcli networking"]
+        command: ["sh", "-c", "nmcli -t -f TYPE,STATE device; echo ---; " + "nmcli -t -f IN-USE,SIGNAL,SSID device wifi list --rescan no; echo ---; " + "nmcli radio wifi; echo ---; " + "nmcli networking connectivity; echo ---; " + "nmcli networking; echo ---; " + "ip -4 -o route get 1.1.1.1 2>/dev/null"]
 
         stdout: StdioCollector {
             onStreamFinished: root.parse(text)

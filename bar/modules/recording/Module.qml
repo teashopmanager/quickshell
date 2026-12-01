@@ -6,7 +6,7 @@ import "../../components"
 /**
  * recording/Module.qml
  * ------------------------------------------------------------
- * A blinking red dot and the time (󰑊 01:23) while gpu-screen-recorder
+ * A pulsing red dot and the time (󰑊 01:23) while gpu-screen-recorder
  * records. Hidden otherwise. Click to stop the recording.
  *
  * The start time comes from `capture.sh status`, so the time is right
@@ -21,7 +21,6 @@ BarModule {
     property bool recording: false
     property int startedAt: 0      // seconds since 1970
     property int elapsed: 0        // seconds
-    property bool blink: true      // flips every second
 
     // 83 → "01:23", 3723 → "1:02:03"
     function formatTime(seconds) {
@@ -35,7 +34,8 @@ BarModule {
     visible: recording
     clickable: true
     icon: "󰑊"
-    iconColor: blink ? BarColors.error : BarColors.muted
+    iconColor: tintColor
+    pulse: recording
     label: formatTime(elapsed)
     alwaysLabel: true
 
@@ -56,7 +56,6 @@ BarModule {
                 statusProcess.running = true;
             if (root.recording && root.startedAt > 0)
                 root.elapsed = Math.max(0, Math.floor(Date.now() / 1000) - root.startedAt);
-            root.blink = !root.blink;
         }
     }
 

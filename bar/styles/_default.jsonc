@@ -89,12 +89,15 @@
   // "plain"      icon in the accent color (the classic look)
   // "colored"    icon in the module's own color (media green, ...)
   // "chip"       icon on a small round chip in the module's color
+  // "square"     icon on a small square chip in the module's color
   // "filled"     icon on a solid chip, dark icon
   // "pill"       the whole module on a soft tint of its color
   // "solid"      the whole module filled with its color, dark text
   // "outline"    thin border in the module's color
   // "underline"  line in the module's color under the module
   // "split"      solid block behind the icon, soft tint behind the text
+  // "edge"       short bar in the module's color at its start
+  // "dot"        small dot in the module's color instead of the icon
   "look": "plain",
 
   // ============================================================

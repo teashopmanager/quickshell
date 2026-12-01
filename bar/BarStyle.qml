@@ -146,7 +146,7 @@ Singleton {
     // MODULE LOOKS (see styles/_default.jsonc, "look")
     // ============================================================
     // Every look a BarModule can have, in menu order.
-    readonly property var moduleLooks: ["plain", "colored", "chip", "filled", "pill", "solid", "outline", "underline", "split"]
+    readonly property var moduleLooks: ["plain", "colored", "chip", "square", "filled", "pill", "solid", "outline", "underline", "split", "edge", "dot"]
     // Names shown in the edit mode inspector.
     readonly property var lookLabels: ({
         "plain": "Plain",
@@ -158,6 +158,8 @@ Singleton {
         "outline": "Outline",
         "underline": "Underline",
         "split": "Split",
+        "square": "Square",
+        "edge": "Edge",
         "box": "Box",
         "fill": "Fill",
         "text": "Text",

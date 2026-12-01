@@ -131,6 +131,12 @@ Item {
     property Component popout: null
     // ms over the module before the popout opens.
     property int popoutDelay: 350
+    // ============================================================
+    // ATTENTION
+    // ============================================================
+    // The icon fades in and out while true (low battery, recording).
+    // Runs only while the module is visible.
+    property bool pulse: false
     // True while the popout is open.
     property bool popoutOpen: false
     // True while the mouse is over the popout card.
@@ -153,7 +159,9 @@ Item {
     readonly property color ink: BarColors.onAccent
     // Looks that paint the whole module, only the icon, or a line.
     readonly property bool paintsModule: ["pill", "solid", "outline", "split"].includes(look)
-    readonly property bool hasChip: ["chip", "filled"].includes(look) && hasIcon && !useTextIcon
+    readonly property bool hasChip: ["chip", "square", "filled"].includes(look) && hasIcon && !useTextIcon
+    // "dot": a small dot in the module's color instead of the icon.
+    readonly property bool iconIsDot: look === "dot" && hasIcon && !useTextIcon
     // Icon and text on a solid color use the dark ink.
     readonly property bool iconOnPaint: look === "solid" || look === "filled" || (look === "split" && showLabel)
     readonly property bool labelOnPaint: look === "solid" || (look === "split" && !hasIcon)
@@ -314,6 +322,17 @@ Item {
         color: root.clickable && mouseArea.containsMouse ? (root.onColor || root.look === "solid" ? BarColors.hoverOnColor : BarColors.hover) : "transparent"
     }
 
+    // LOOKS: edge, a short bar in the module's color at its start.
+    Rectangle {
+        visible: root.look === "edge"
+        x: root.vertical ? (parent.width - width) / 2 : 1
+        y: root.vertical ? 1 : (parent.height - height) / 2
+        width: root.vertical ? parent.width - BarStyle.modulePadding * 2 : 3
+        height: root.vertical ? 3 : parent.height - root.bgInset * 2 - 4
+        radius: 1.5
+        color: root.onColor ? BarColors.onAccent : root.paint
+    }
+
     // LOOKS: underline, a line in the module's color.
     Rectangle {
         visible: root.look === "underline"
@@ -352,15 +371,15 @@ Item {
             id: iconBox
 
             visible: root.hasIcon
-            implicitWidth: root.hasChip ? root.chipSize : iconText.implicitWidth
-            implicitHeight: root.hasChip ? root.chipSize : iconText.implicitHeight
+            implicitWidth: root.hasChip ? root.chipSize : root.iconIsDot ? 8 : iconText.implicitWidth
+            implicitHeight: root.hasChip ? root.chipSize : root.iconIsDot ? 8 : iconText.implicitHeight
 
             // LOOKS: chip and filled.
             Rectangle {
                 anchors.fill: parent
-                visible: root.hasChip
-                radius: width / 2
-                color: root.look === "filled" ? root.paint : root.onColor ? root.alpha(BarColors.onAccent, 0.18) : root.alpha(root.paint, 0.2)
+                visible: root.hasChip || root.iconIsDot
+                radius: root.look === "square" ? Math.min(5, BarStyle.radius) : width / 2
+                color: root.look === "filled" || root.iconIsDot ? (root.onColor && root.iconIsDot ? BarColors.onAccent : root.paint) : root.onColor ? root.alpha(BarColors.onAccent, 0.18) : root.alpha(root.paint, 0.2)
 
                 Behavior on color {
                     ColorAnimation {
@@ -371,9 +390,34 @@ Item {
 
             }
 
+            // ATTENTION: the icon fades in and out while pulse is true.
+            SequentialAnimation on opacity {
+                running: root.pulse && root.visible && BarStyle.animate
+                loops: Animation.Infinite
+                onRunningChanged: {
+                    if (!running)
+                        iconBox.opacity = 1;
+
+                }
+
+                NumberAnimation {
+                    to: 0.3
+                    duration: 700
+                    easing.type: Easing.InOutSine
+                }
+
+                NumberAnimation {
+                    to: 1
+                    duration: 700
+                    easing.type: Easing.InOutSine
+                }
+
+            }
+
             Text {
                 id: iconText
 
+                visible: !root.iconIsDot
                 anchors.centerIn: parent
                 text: root.useTextIcon ? root.textIcon : root.icon
                 color: root.shownIconColor

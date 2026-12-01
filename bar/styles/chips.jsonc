@@ -1,0 +1,16 @@
+// Chips: round islands, every icon on a small chip in the module's own color.
+{
+  "order": 7,
+  "label": "Chips",
+  "icon": "󰝤",
+  "description": "Round islands, each icon on a chip in its own color",
+  "height": 34,
+  "background": "transparent",
+  "edge": 8,
+  "groups": "island",
+  "round": true,
+  "groupSpacing": 6,
+  "look": "chip",
+  "workspace": "ring",
+  "clock": "plain"
+}

@@ -9,7 +9,9 @@ BarStyle.qml     the chosen style: styles/_default.jsonc + styles/<id>.jsonc + y
 BarColors.qml    every bar color: background, groups, shades, rainbow, text contrast
 BarEditor.qml    edit mode and every layout change (IPC "baredit")
 BarBackdrop.qml  reads the wallpaper colors behind the bar for readable text
-components/      BarSection, BarGroup, BarModule, BarArrow, BarDropSlot, BarEditOverlay
+components/      BarSection, BarGroup, BarModule, BarArrow, BarDropSlot, BarEditOverlay,
+                 BarInspector + InspectorChip (edit mode), BarPopout + PopoutRow
+                 (hover cards), BarSlider + BarIconButton (expand areas)
 modules/<name>/  one folder per plugin (Module.qml)
 styles/*.jsonc   one file per style
 scripts/         wallpaper_strip.py (Pillow), list_modules.sh
@@ -23,13 +25,22 @@ privacy, recording, submap, temp, title, tray, updates, uptime, usage,
 volume, weather, workspaces.
 
 **Add one:** copy `modules/clock/` to `modules/<name>/` and edit `Module.qml`.
+Give it a `tint` (a theme color name like `"green"`) for the colored looks.
+Optional extras on any `BarModule`:
+
+```qml
+expand: Component { BarSlider { value: 0.5; onMoved: v => ... } }   // slides out on hover
+popout: Component { PopoutRow { name: "IP"; value: "10.0.0.2" } }   // card on hover
+pulse: percent < 15                                                 // icon fades in and out
+```
 It starts from `BarModule { icon; label; onClicked: ... }`. Its **first
 comment line** is the description shown in Style › Bar › Plugins. It shows
 up there without any list to edit.
 
 ## Styles (`styles/`)
 
-`.jsonc` files with full-line `//` comments. A style only holds what differs
+`.jsonc` files with full-line `//` comments. Every style follows the theme
+(colors are theme names: `"colors": ["blue", "green"]`). A style only holds what differs
 from `_default.jsonc`, which documents every key (height, background,
 opacity, groups, colors, round, padding, workspace and clock looks, ...).
 `"category"` puts it under Theme (follows the theme) or Independent (own
@@ -37,9 +48,36 @@ colors) in Style › Bar.
 
 **Add one:** copy a file, change what you want. It appears in Style › Bar.
 
+## Module looks
+
+How each module is drawn: `plain`, `colored`, `chip`, `square`, `filled`,
+`pill`, `solid`, `outline`, `underline`, `split`, `edge`, `dot`. A style sets
+one for every module with `"look"`; edit mode changes single modules.
+Workspaces has its own: `box`, `fill`, `text`, `underline`, `dot`,
+`bracket`, `pill` and `ring` (pill and ring slide to the active one).
+
+Every color is a theme color name, so everything follows Style › Theme.
+
+**Edit mode inspector:** click a module in edit mode. Change its look,
+color and icon/text; "Reset" makes it follow the style again.
+Keys: `Tab` next module, `1-9` look, `C` color, `I` icon/text, `A` this
+look on every module, `Backspace` reset, `Esc` close (twice: leave).
+Saved in `state/appearance.json`:
+
+```json
+"bar": { "look": "chip", "modules": { "media": { "look": "pill", "color": "green", "show": "icon" } } }
+```
+
+**Add a look:** add its name to `moduleLooks` (and `lookLabels`) in
+`BarStyle.qml`, then draw it in `components/BarModule.qml` (search "LOOKS").
+It shows up in the inspector by itself.
+
+**Animations:** `"effects": { "animations": false }` turns every bar
+animation off, `"animationSpeed": 2` makes them twice as fast.
+
 ## Layout and settings
 
-`state/bar.json` wins over the style: `style`, `position`, `compact`,
+The "bar" group in `state/appearance.json` wins over the style: `style`, `position`, `compact`,
 `height`, `opacity`, `layout`. The layout is sides › groups › plugin names:
 
 ```json

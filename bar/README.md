@@ -43,8 +43,6 @@ up there without any list to edit.
 (colors are theme names: `"colors": ["blue", "green"]`). A style only holds what differs
 from `_default.jsonc`, which documents every key (height, background,
 opacity, groups, colors, round, padding, workspace and clock looks, ...).
-`"category"` puts it under Theme (follows the theme) or Independent (own
-colors) in Style › Bar.
 
 **Add one:** copy a file, change what you want. It appears in Style › Bar.
 
@@ -60,8 +58,9 @@ Every color is a theme color name, so everything follows Style › Theme.
 
 **Edit mode inspector:** click a module in edit mode. Change its look,
 color and icon/text; "Reset" makes it follow the style again.
-Keys: `Tab` next module, `1-9` look, `C` color, `I` icon/text, `A` this
-look on every module, `Backspace` reset, `Esc` close (twice: leave).
+Keys: `Tab` next module, `1-9` look, `C` color, `I` icon/text, `H` hover
+card, `E` slide-out, `P` pulse, `A` this look on every module,
+`Backspace` reset, `Esc` close (twice: leave).
 Saved in `state/appearance.json`:
 
 ```json
@@ -72,8 +71,25 @@ Saved in `state/appearance.json`:
 `BarStyle.qml`, then draw it in `components/BarModule.qml` (search "LOOKS").
 It shows up in the inspector by itself.
 
-**Animations:** `"effects": { "animations": false }` turns every bar
-animation off, `"animationSpeed": 2` makes them twice as fast.
+## Behavior
+
+Control Menu › Style › Bar › Behavior (or `qs ipc call baredit toggleSetting
+animations | popouts | expands`). Saved in the "bar" group, so Saved bars
+keep them:
+
+```json
+"bar": { "animations": true, "popouts": true, "expands": true, "popoutDelay": 350 }
+```
+
+`animations: false` makes everything instant (and long labels are cut
+with "…" instead of scrolling). A single module's card, slide-out or pulse
+is switched in the inspector (keys `H`, `E`, `P`); off in Behavior wins.
+
+**Saved bars** (Style › Bar › Saved bars) store `BarEditor.snapshot()`:
+the bar exactly as it is, including what comes from the style file.
+
+**Performance:** the layout is only replaced per side when its modules
+change, so saving a look, a color or a switch never rebuilds the bar.
 
 ## Layout and settings
 

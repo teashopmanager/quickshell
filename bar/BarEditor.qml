@@ -21,6 +21,9 @@
  *
  * The plugin list (Control Menu › Style › Bar › Plugins) uses
  * unusedModules, usedModules, enable() and disable().
+ * Style › Bar › Behavior uses toggleSetting() and setPopoutDelay();
+ * Saved bars uses snapshot() and isCurrent().
+ *     qs ipc call baredit toggleSetting animations | popouts | expands
  */
 import "../appearance"
 import QtQuick
@@ -315,7 +318,10 @@ Singleton {
         return {
             "looks": looks,
             "color": "tint" in item || "accent" in item,
-            "show": "show" in item && "tint" in item
+            "show": "show" in item && "tint" in item,
+            "popout": "popout" in item && item.popout !== null,
+            "expand": "expand" in item && item.expand !== null,
+            "pulse": "pulseLabel" in item && item.pulseLabel !== ""
         };
     }
 
@@ -370,6 +376,17 @@ Singleton {
         Appearance.setValue("bar", "look", BarStyle.moduleLooks.includes(look) ? look : undefined);
     }
 
+    // Turns one of the selected module's switches (popout, expand, pulse)
+    // off, or back to on (= removed, the default).
+    function flipSelected(key) {
+        const s = root.selected;
+        if (!s)
+            return ;
+
+        const on = BarStyle.moduleValue(s.name, key, true) !== false;
+        root.setModuleValue(s.name, key, on ? false : undefined);
+    }
+
     // Steps a setting of the selected module through a list ("" = default first).
     function cycleSelected(key, list, step) {
         const s = root.selected;
@@ -388,6 +405,7 @@ Singleton {
     //   C / Shift+C       next / previous color
     //   I                 icon and text, icon only, text only
     //   A                 the selected look on every module
+    //   H / E / P         this module's hover card / slide-out / pulse on or off
     //   Backspace         the module follows the style again
     //   Esc               unselect, then leave edit mode
     function handleKey(key, modifiers, screen) {
@@ -423,6 +441,18 @@ Singleton {
             root.cycleSelected("show", ["", "icon", "text"], 1);
             return true;
         }
+        if (key === Qt.Key_H && options.popout) {
+            root.flipSelected("popout");
+            return true;
+        }
+        if (key === Qt.Key_E && options.expand) {
+            root.flipSelected("expand");
+            return true;
+        }
+        if (key === Qt.Key_P && options.pulse) {
+            root.flipSelected("pulse");
+            return true;
+        }
         if (key === Qt.Key_A && options.show) {
             root.applyLookToAll(BarStyle.moduleValue(s.name, "look", BarStyle.look));
             return true;
@@ -432,6 +462,81 @@ Singleton {
             return true;
         }
         return false;
+    }
+
+    // ============================================================
+    // BEHAVIOR (Style › Bar › Behavior, IPC "baredit")
+    // ============================================================
+    // Turns animations, popouts or expands on or off.
+    function toggleSetting(key) {
+        const current = {
+            "animations": BarStyle.animate,
+            "popouts": BarStyle.popouts,
+            "expands": BarStyle.expands
+        };
+        if (!(key in current)) {
+            console.warn("BarEditor: unknown setting \"" + key + "\" (animations, popouts, expands)");
+            return ;
+        }
+        Appearance.setValue("bar", key, !current[key]);
+    }
+
+    function setPopoutDelay(ms) {
+        Appearance.setValue("bar", "popoutDelay", ms);
+    }
+
+    // ============================================================
+    // SAVED BARS (Control Menu › Style › Bar › Saved bars)
+    // ============================================================
+    // The bar exactly as it is now, as a "bar" block: the style, and
+    // everything that would otherwise come from the style file (layout,
+    // look, position, compact, behavior), plus every own setting. Using
+    // it later gives the same bar even if the style file has changed.
+    function snapshot() {
+        const own = JSON.parse(JSON.stringify(BarStyle.settings || {
+        }));
+        const bar = {
+            "style": BarStyle.style,
+            "position": BarStyle.position,
+            "compact": BarStyle.compact,
+            "look": BarStyle.look,
+            "animations": BarStyle.animate,
+            "popouts": BarStyle.popouts,
+            "expands": BarStyle.expands,
+            "popoutDelay": BarStyle.popoutDelay,
+            "layout": root.clean(JSON.parse(JSON.stringify(BarStyle.wantedLayout))),
+            "modules": JSON.parse(JSON.stringify(BarStyle.moduleOverrides || {
+            }))
+        };
+        // Everything else you set yourself (height, opacity, clock24, ...).
+        for (const key of Object.keys(own)) {
+            if (!(key in bar))
+                bar[key] = own[key];
+
+        }
+        return root.canonical(bar);
+    }
+
+    // A copy with every object's keys sorted, so two equal bars give the
+    // same JSON text (used to mark the saved bar that is in use).
+    function canonical(value) {
+        if (Array.isArray(value))
+            return value.map(root.canonical);
+
+        if (value !== null && typeof value === "object") {
+            const result = {
+            };
+            for (const key of Object.keys(value).sort())
+                result[key] = root.canonical(value[key]);
+            return result;
+        }
+        return value;
+    }
+
+    // True when a saved bar is the bar you have now.
+    function isCurrent(saved) {
+        return JSON.stringify(root.canonical(saved || {
+        })) === JSON.stringify(root.snapshot());
     }
 
     // A module's description, e.g. "Bluetooth on/off and the connected device's name".
@@ -489,6 +594,11 @@ Singleton {
 
         function stop(): void {
             root.stop();
+        }
+
+        // qs ipc call baredit toggleSetting animations | popouts | expands
+        function toggleSetting(key: string): void {
+            root.toggleSetting(key);
         }
 
         target: "baredit"

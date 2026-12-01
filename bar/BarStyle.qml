@@ -21,9 +21,15 @@
  * ADD A LOOK: add its name to moduleLooks (and lookLabels), then draw it
  * in components/BarModule.qml (search for "LOOKS").
  *
- * ANIMATIONS: anim(ms) gives the duration to use, or 0 when animations
- * are off ("effects": { "animations": false, "animationSpeed": 1.5 }
- * in state/appearance.json).
+ * BEHAVIOR (Control Menu › Style › Bar › Behavior), in the "bar" group so
+ * Saved bars keep it:
+ *     "animations": false     every bar animation is instant
+ *     "popouts": false        no hover cards (calendar, battery, ...)
+ *     "expands": false        no hover sliders / buttons
+ *     "popoutDelay": 350      ms over a module before its card opens
+ * A module can turn its own card, slide-out or pulse off in edit mode
+ * ("modules": { "clock": { "popout": false } }); "off" here always wins.
+ * anim(ms) gives the duration to use, or 0 when animations are off.
  */
 
 // The chosen style is saved as "style" in the "bar" group of state/appearance.json
@@ -163,7 +169,7 @@ Singleton {
         "box": "Box",
         "fill": "Fill",
         "text": "Text",
-        "dot": "Dots",
+        "dot": "Dot",
         "ring": "Ring",
         "bracket": "Bracket"
     })
@@ -184,12 +190,21 @@ Singleton {
     }
 
     // ============================================================
-    // ANIMATIONS ("effects" in state/appearance.json)
+    // BEHAVIOR ("bar" settings, see the top of this file)
     // ============================================================
     readonly property var effects: Appearance.data?.effects ?? ({
     })
-    // false = every bar animation is instant.
-    readonly property bool animate: effects.animations !== false
+    // false = every bar animation is instant. The bar's own setting wins
+    // over "effects": { "animations" } (the shell-wide one, if any).
+    readonly property bool animate: typeof settings.animations === "boolean" ? settings.animations : effects.animations !== false
+    // false = no module opens a hover card.
+    readonly property bool popouts: settings.popouts !== false
+    // false = no module slides out sliders or buttons on hover.
+    readonly property bool expands: settings.expands !== false
+    // ms over a module before its card opens.
+    readonly property int popoutDelay: Number.isInteger(settings.popoutDelay) && settings.popoutDelay >= 0 && settings.popoutDelay <= 3000 ? settings.popoutDelay : 350
+    // Card delay choices for the menu: [ms, label].
+    readonly property var popoutDelays: [[150, "Fast"], [350, "Normal"], [800, "Slow"]]
     // 2 = twice as fast, 0.5 = half as fast.
     readonly property real animationSpeed: typeof effects.animationSpeed === "number" && effects.animationSpeed > 0 ? effects.animationSpeed : 1
 

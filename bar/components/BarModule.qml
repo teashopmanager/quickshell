@@ -129,14 +129,17 @@ Item {
     property Component expand: null
     // Card next to the bar on hover (null = none).
     property Component popout: null
-    // ms over the module before the popout opens.
-    property int popoutDelay: 350
+    // ms over the module before the popout opens (Style › Bar › Behavior).
+    property int popoutDelay: BarStyle.popoutDelay
     // ============================================================
     // ATTENTION
     // ============================================================
     // The icon fades in and out while true (low battery, recording).
     // Runs only while the module is visible.
     property bool pulse: false
+    // What the pulse means, shown in edit mode ("when low"). "" = the
+    // module never pulses, so the inspector has no switch for it.
+    property string pulseLabel: ""
     // True while the popout is open.
     property bool popoutOpen: false
     // True while the mouse is over the popout card.
@@ -146,6 +149,11 @@ Item {
     // ============================================================
     readonly property bool vertical: BarStyle.vertical
     readonly property bool hovered: hoverHandler.hovered
+    // Card, slide-out and pulse after Style › Bar › Behavior and this
+    // module's own switches in edit mode (off in either = off).
+    readonly property bool popoutOn: popout !== null && BarStyle.popouts && BarStyle.moduleValue(moduleName, "popout", true) !== false
+    readonly property bool expandOn: expand !== null && BarStyle.expands && BarStyle.moduleValue(moduleName, "expand", true) !== false
+    readonly property bool pulseOn: pulse && BarStyle.animate && BarStyle.moduleValue(moduleName, "pulse", true) !== false
     readonly property bool hasIcon: icon !== "" && !(show === "text" && hasLabel)
     readonly property bool hasLabel: label !== "" && (BarStyle.showLabels || alwaysLabel)
     readonly property bool showLabel: hasLabel && !(show === "icon" && icon !== "")
@@ -190,7 +198,7 @@ Item {
 
     // Opens or closes the popout after the mouse moved.
     function updatePopout() {
-        if (root.popout === null || BarEditor.active) {
+        if (!root.popoutOn || BarEditor.active) {
             openTimer.stop();
             root.popoutOpen = false;
             return ;
@@ -213,6 +221,7 @@ Item {
     implicitHeight: vertical ? content.implicitHeight + BarStyle.modulePadding * 2 + edgeSpace : BarStyle.moduleHeight
     onHoveredChanged: updatePopout()
     onPopoutHoveredChanged: updatePopout()
+    onPopoutOnChanged: updatePopout()
 
     // Size changes (a longer value, a look with a chip) glide instead of jump.
     Behavior on implicitWidth {
@@ -397,7 +406,7 @@ Item {
 
             // ATTENTION: the icon fades in and out while pulse is true.
             SequentialAnimation on opacity {
-                running: root.pulse && root.visible && BarStyle.animate
+                running: root.pulseOn && root.visible
                 loops: Animation.Infinite
                 onRunningChanged: {
                     if (!running)
@@ -451,8 +460,9 @@ Item {
             readonly property int roomForLabel: root.useRoom && root.room > 0 ? Math.max(1, root.room - BarStyle.modulePadding * 2 - (iconBox.visible ? iconBox.implicitWidth + BarStyle.iconSpacing : 0)) : 0
             // The tightest of maxLabelWidth and room, 0 = no limit.
             readonly property int fit: root.vertical ? 0 : root.maxLabelWidth > 0 && roomForLabel > 0 ? Math.min(root.maxLabelWidth, roomForLabel) : Math.max(root.maxLabelWidth, roomForLabel)
-            // Scrolls only in a horizontal bar, when the text does not fit.
-            readonly property bool scrolls: root.scrollLabel && fit > 0 && labelText.implicitWidth > fit
+            // Scrolls only in a horizontal bar, when the text does not fit
+            // and animations are on (else it is cut with "…").
+            readonly property bool scrolls: root.scrollLabel && BarStyle.animate && fit > 0 && labelText.implicitWidth > fit
             readonly property int limit: fit > 0 ? fit : maxWidth
             // How far the band moves before it starts over.
             readonly property real distance: labelText.implicitWidth + gap.implicitWidth
@@ -545,7 +555,7 @@ Item {
         Item {
             id: expandBox
 
-            readonly property bool open: root.expand !== null && root.hovered && !BarEditor.active && !root.vertical
+            readonly property bool open: root.expandOn && root.hovered && !BarEditor.active && !root.vertical
 
             visible: width > 0
             width: open ? expandLoader.implicitWidth : 0
@@ -603,7 +613,7 @@ Item {
 
     // POPOUT: a card next to the bar, created only while open.
     LazyLoader {
-        active: root.popoutOpen && root.popout !== null && root.visible
+        active: root.popoutOpen && root.popoutOn && root.visible
         onActiveChanged: {
             if (!active)
                 root.popoutHovered = false;

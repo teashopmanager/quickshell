@@ -36,6 +36,7 @@ BarModule {
     icon: "󰑊"
     iconColor: tintColor
     pulse: recording
+    pulseLabel: "Pulse while recording"
     label: formatTime(elapsed)
     alwaysLabel: true
 

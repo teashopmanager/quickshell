@@ -40,6 +40,7 @@ BarModule {
     iconColor: charging || percent > 50 ? tintColor : percent > 20 ? BarColors.warning : BarColors.error
     label: percent + "%"
     pulse: !charging && percent <= lowAt
+    pulseLabel: "Pulse when low"
 
     popout: Component {
         Column {

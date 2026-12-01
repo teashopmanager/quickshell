@@ -206,8 +206,11 @@ Item {
         }
     }
 
-    implicitWidth: vertical ? BarStyle.moduleHeight : content.implicitWidth + BarStyle.modulePadding * 2
-    implicitHeight: vertical ? content.implicitHeight + BarStyle.modulePadding * 2 : BarStyle.moduleHeight
+    // Extra space for the bar of the "edge" look.
+    readonly property int edgeSpace: look === "edge" ? 4 : 0
+
+    implicitWidth: vertical ? BarStyle.moduleHeight : content.implicitWidth + BarStyle.modulePadding * 2 + edgeSpace
+    implicitHeight: vertical ? content.implicitHeight + BarStyle.modulePadding * 2 + edgeSpace : BarStyle.moduleHeight
     onHoveredChanged: updatePopout()
     onPopoutHoveredChanged: updatePopout()
 
@@ -360,6 +363,8 @@ Item {
         id: content
 
         anchors.centerIn: parent
+        anchors.horizontalCenterOffset: root.vertical ? 0 : root.edgeSpace / 2
+        anchors.verticalCenterOffset: root.vertical ? root.edgeSpace / 2 : 0
         rows: root.vertical ? -1 : 1
         columns: root.vertical ? 1 : -1
         spacing: root.vertical ? 1 : BarStyle.iconSpacing

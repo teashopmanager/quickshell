@@ -1,10 +1,10 @@
 /**
  * BarColors.qml
  * ------------------------------------------------------------
- * Every color the bar uses. They come from the active color theme (Control
- * Menu › Style › Theme), so the bar follows the theme; only a style with its
- * own colors doesn't: a list in "colors", or "background", "text" and
- * "accent" set to fixed colors (see styles/_default.jsonc).
+ * Every color the bar uses. They all come from the active color theme
+ * (Control Menu › Style › Theme), so every bar style follows the theme.
+ * A style picks theme colors by name ("colors": ["blue", "green"]), never
+ * fixed hex colors.
  */
 
 import "../appearance"
@@ -18,19 +18,18 @@ Singleton {
     // ============================================================
     // MAIN
     // ============================================================
-    readonly property color accent: BarStyle.fixedAccent !== "" ? BarStyle.fixedAccent : Theme.accent
+    readonly property color accent: Theme.accent
     readonly property color surface: Theme.surface
     readonly property color border: Theme.border
-    // The bar's base color: the style's fixed background, else the theme's.
-    readonly property color base: BarStyle.fixedBackground !== "" ? BarStyle.fixedBackground : Theme.background
+    // The bar's base color: the theme background.
+    readonly property color base: Theme.background
     // Text on top of the accent color.
     readonly property color onAccent: base
     // ============================================================
     // TEXT AND ICONS
     // ============================================================
-    readonly property color foreground: BarStyle.fixedText !== "" ? BarStyle.fixedText : Theme.textPrimary
-    // With a fixed text color, muted is that color a bit see-through.
-    readonly property color muted: BarStyle.fixedText !== "" ? Qt.rgba(foreground.r, foreground.g, foreground.b, 0.7) : Theme.textSecondary
+    readonly property color foreground: Theme.textPrimary
+    readonly property color muted: Theme.textSecondary
     readonly property color iconColor: accent
     // ============================================================
     // STATUS (from the theme: success, warning, error)
@@ -98,13 +97,23 @@ Singleton {
         return Theme.named(rainbowNames[((index % count) + count) % count]);
     }
 
-    // The style's own fixed color for a group number, repeating after the last one.
+    // The style's theme color for a group number, repeating after the last one.
     function paletteColor(index) {
         const list = BarStyle.palette;
         if (list.length === 0)
             return accent;
 
-        return list[((index % list.length) + list.length) % list.length];
+        return named(list[((index % list.length) + list.length) % list.length]);
+    }
+
+    // A theme color by name ("green", "pink", ...); "accent" or an unknown
+    // name gives the accent color. Terminal colors are strings in the
+    // theme, Qt.darker(x, 1) turns them into a real color.
+    function named(name) {
+        if (!name || name === "accent")
+            return accent;
+
+        return Qt.darker(Theme.named(name), 1);
     }
 
     // Color of group number index in rainbow, shades or palette mode.

@@ -2,8 +2,8 @@
  * BarInspector.qml
  * ------------------------------------------------------------
  * Purpose: the card under a selected module in edit mode. Changes how
- * that one module looks and behaves: look, color, what it shows, and
- * its hover card, slide-out, highlight and pulse. Every change is saved at once as
+ * that one module looks and behaves: look, variant, display, color, what
+ * it shows, and its hover card, slide-out, highlight and pulse. Every change is saved at once as
  *     "bar": { "modules": { "media": { "look": "chip", "color": "green", "popout": false } } }
  * in state/appearance.json and the bar updates live.
  * BarEditOverlay opens it (inside a BarPopout) when you click a module.
@@ -31,7 +31,17 @@ Item {
     property Item module: null
     property string name: ""
     readonly property var options: BarEditor.optionsFor(module)
-    readonly property bool hasOptions: options !== null && (options.looks.length > 0 || options.color || options.popout || options.expand || options.pulse || options.hover)
+    readonly property bool hasOptions: options !== null && (options.looks.length > 0 || options.color || options.popout || options.expand || options.pulse || options.hover || options.displays.length > 0 || options.variants.length > 0)
+    // The display and variant you see now.
+    readonly property string display: module && "display" in module ? module.display : "text"
+    readonly property string variant: module && "variant" in module ? module.variant : ""
+
+    // A variant's name in the inspector: the module's own label, else
+    // the name with a capital letter ("analog" -> "Analog").
+    function variantLabel(name) {
+        const own = root.module && root.module.variantLabels ? root.module.variantLabels[name] : undefined;
+        return own ?? name.charAt(0).toUpperCase() + name.slice(1);
+    }
     // The module's own settings ("" = follows the style / its default).
     readonly property string ownLook: BarStyle.moduleValue(name, "look", "")
     readonly property string ownColor: BarStyle.moduleValue(name, "color", "")
@@ -131,6 +141,92 @@ Item {
                         current: root.look === modelData
                         fromStyle: current && root.ownLook === ""
                         onClicked: BarEditor.setModuleValue(root.name, "look", modelData)
+                    }
+
+                }
+
+            }
+
+        }
+
+        // ---- VARIANT: the module's own ways to show itself ----
+        RowLayout {
+            visible: root.hasOptions && root.options.variants.length > 0
+            Layout.fillWidth: true
+            spacing: 8
+
+            Text {
+                Layout.preferredWidth: root.labelWidth
+                Layout.alignment: Qt.AlignTop
+                topPadding: 5
+                text: "Variant"
+                color: BarColors.muted
+                font.family: BarStyle.font
+                font.pixelSize: BarStyle.fontSize - 1
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 3
+                columnSpacing: 4
+                rowSpacing: 4
+
+                Repeater {
+                    model: root.options ? root.options.variants : []
+
+                    delegate: InspectorChip {
+                        required property string modelData
+                        required property int index
+
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 10
+                        text: root.variantLabel(modelData)
+                        key: index === 0 ? "V" : ""
+                        current: root.variant === modelData
+                        onClicked: BarEditor.setModuleValue(root.name, "variant", index === 0 ? undefined : modelData)
+                    }
+
+                }
+
+            }
+
+        }
+
+        // ---- DISPLAY: how the value is drawn (modules with a value) ----
+        RowLayout {
+            visible: root.hasOptions && root.options.displays.length > 0
+            Layout.fillWidth: true
+            spacing: 8
+
+            Text {
+                Layout.preferredWidth: root.labelWidth
+                Layout.alignment: Qt.AlignTop
+                topPadding: 5
+                text: "Display"
+                color: BarColors.muted
+                font.family: BarStyle.font
+                font.pixelSize: BarStyle.fontSize - 1
+            }
+
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 4
+                columnSpacing: 4
+                rowSpacing: 4
+
+                Repeater {
+                    model: root.options ? root.options.displays : []
+
+                    delegate: InspectorChip {
+                        required property string modelData
+                        required property int index
+
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 10
+                        text: BarStyle.displayLabels[modelData] ?? modelData
+                        key: index === 0 ? "D" : ""
+                        current: root.display === modelData
+                        onClicked: BarEditor.setModuleValue(root.name, "display", index === 0 ? undefined : modelData)
                     }
 
                 }
@@ -321,24 +417,28 @@ Item {
         }
 
         RowLayout {
+            visible: root.hasOptions && root.options.show
             Layout.fillWidth: true
-            spacing: 8
 
-            Text {
+            Item {
                 Layout.fillWidth: true
-                text: "1-9 look · C color · I show · Tab next · Esc close"
-                color: BarColors.muted
-                font.family: BarStyle.font
-                font.pixelSize: BarStyle.fontSize - 2
             }
 
             InspectorChip {
-                visible: root.hasOptions && root.options.show
                 text: "This look on all"
                 key: "A"
                 onClicked: BarEditor.applyLookToAll(root.look)
             }
 
+        }
+
+        Text {
+            Layout.fillWidth: true
+            text: "1-9 look · V variant · D display · C color · I show · Tab next · Esc close"
+            wrapMode: Text.WordWrap
+            color: BarColors.muted
+            font.family: BarStyle.font
+            font.pixelSize: BarStyle.fontSize - 2
         }
 
     }

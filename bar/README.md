@@ -14,13 +14,15 @@ BarColors.qml    every bar color: background, groups, shades, rainbow, text cont
 BarEditor.qml    edit mode, layout changes, the inspector's saving and keys,
                  Behavior switches, snapshot() for Saved bars (IPC "baredit")
 BarBackdrop.qml  reads the wallpaper colors behind the bar for readable text
+BarApps.qml      an app's icon and name from its id (title and workspaces variants)
 components/      BarSection, BarGroup, BarModule, BarArrow, BarDropSlot,
                  BarEditOverlay      edit mode frame, click to select, drag
                  BarInspector        the card under a selected module
                  InspectorChip, InspectorToggle   its buttons and switches
                  BarPopout, PopoutRow             hover cards
                  BarSlider, BarIconButton         hover slide-outs
-modules/<name>/  one folder per plugin (Module.qml)
+                 displays/           Bar, Ring, Dots, Steps, Graph (a module's value)
+modules/<name>/  one folder per plugin (Module.qml), drawn variants in variants/
 styles/*.jsonc   one file per style
 scripts/         wallpaper_strip.py (Pillow), list_modules.sh
 ```
@@ -55,6 +57,9 @@ It starts from `BarModule { icon; label; tint; onClicked: ... }`. Its
 **first comment line** is the description shown in Style › Bar › Plugins
 and in the inspector. It shows up without any list to edit.
 
+- `value`: 0-1 (battery 64 % = 0.64) gives the module every display.
+- `variants` (+ `variantLabels`, `customSource`): its own variants.
+- `iconSource`: an image instead of the glyph (an app icon, a cover).
 - `tint`: the module's own theme color name (`"green"`), used by every look
   except `plain`. A status color (muted = red) goes in `iconColor`; use
   `tintColor` for the normal color.
@@ -66,6 +71,46 @@ popout: Component { PopoutRow { name: "IP"; value: "10.0.0.2" } }   // card on h
 pulse: percent < 15                                                 // icon fades in and out
 pulseLabel: "Pulse when low"                                        // the pulse's switch
 ```
+
+## Displays and variants
+
+**Display** (edit mode › Display, key `D`): how a module's value is
+drawn. Every module with a `value` (0-1) gets all of them: battery,
+brightness, disk, mic, network (Wi-Fi signal), temp, usage, volume.
+
+| Display | Shows |
+|---|---|
+| Text | icon and value (as before) |
+| Bar | icon and a small gauge |
+| Bar + text | icon, gauge and value |
+| Ring | a ring that fills (instead of the icon) and the value |
+| Dots | icon and five dots |
+| Steps | icon and five rising bars |
+| Graph | icon, the last 10 values as bars, and the value |
+
+**Variant** (edit mode › Variant, key `V`): a module's own ways to show
+itself. The first one is the default.
+
+| Plugin | Variants |
+|---|---|
+| clock | Digital, Stacked, Words ("sju över åtta"), Analog, Binary, Date + time |
+| media | Text, Cover, Progress, Equalizer, Icon only |
+| network | Name, Signal, Speed (↓ ↑), IP |
+| title | Text, App + text, App name, Class |
+| workspaces | Numbers, Apps (app icons), Count (windows per workspace) |
+
+Saved per module: `"modules": { "battery": { "display": "ring" }, "clock": { "variant": "analog" } }`.
+
+**Add a display:** a file in `components/displays/` with `value` (0-1),
+`color` and optionally `history`; add its name to `moduleDisplays`,
+`displayLabels` and `displayFiles` in `BarStyle.qml`. Every module with a
+value gets it.
+
+**Add a variant:** add its name to the module's `variants`; change
+`label` / `icon` for it, or point `customSource` at a file in the
+module's `variants/` folder (it gets `module` set to the module).
+
+**Give a module a value:** `value: percent / 100` (-1 = none right now).
 
 ## Styles (`styles/`)
 
@@ -99,8 +144,8 @@ Start: Style › Bar › Edit layout, or `qs ipc call baredit toggle`.
 - **Drag** a module onto another (green line) or an empty slot (new group).
   A drag starts when the mouse moves, so a plain click selects.
 - **Right-click** removes a module.
-- **Click** selects it and opens the **inspector** under it: look, color,
-  icon/text, and the module's own switches (hover card, slide-out, hover
+- **Click** selects it and opens the **inspector** under it: look,
+  variant, display, color, icon/text, and the module's own switches (hover card, slide-out, hover
   highlight, pulse; only the ones it has). "Reset" makes it follow the
   style again, "This look on all" gives every module its look.
 
@@ -110,6 +155,8 @@ Start: Style › Bar › Edit layout, or `qs ipc call baredit toggle`.
 | `1`-`9` | look number n |
 | `C` / `Shift+C` | next / previous color |
 | `I` | icon and text, icon only, text only |
+| `V` / `Shift+V` | next / previous variant |
+| `D` / `Shift+D` | next / previous display |
 | `H` `E` `L` `P` | hover card, slide-out, hover highlight, pulse on/off |
 | `A` | this look on every module |
 | `Backspace` | reset the module |

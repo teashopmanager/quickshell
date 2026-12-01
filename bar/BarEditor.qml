@@ -322,7 +322,11 @@ Singleton {
             "popout": "popout" in item && item.popout !== null,
             "expand": "expand" in item && item.expand !== null,
             "pulse": "pulseLabel" in item && item.pulseLabel !== "",
-            "hover": "hoverOn" in item && item.clickable === true
+            "hover": "hoverOn" in item && item.clickable === true,
+            // Modules with a value (0-1) can use every display.
+            "displays": "value" in item && item.value >= 0 ? BarStyle.moduleDisplays : [],
+            // The module's own variants (clock: analog, words, ...).
+            "variants": Array.isArray(item.variants) ? item.variants : []
         };
     }
 
@@ -395,9 +399,12 @@ Singleton {
             return ;
 
         const current = BarStyle.moduleValue(s.name, key, "");
-        const at = list.indexOf(current);
+        // Nothing saved = the first one (the default).
+        const at = Math.max(0, list.indexOf(current));
         const next = list[(at + step + list.length) % list.length];
-        root.setModuleValue(s.name, key, next);
+        // The default display / variant is saved as "nothing".
+        const isDefault = (key === "display" || key === "variant") && next === list[0];
+        root.setModuleValue(s.name, key, isDefault ? undefined : next);
     }
 
     // Keys in edit mode (called by Bar.qml). True when the key was used.
@@ -408,6 +415,8 @@ Singleton {
     //   A                 the selected look on every module
     //   H / E / P / L     this module's hover card / slide-out / pulse /
     //                     highlight on or off
+    //   D / Shift+D       next / previous display (bar, ring, ...)
+    //   V / Shift+V       next / previous variant
     //   Backspace         the module follows the style again
     //   Esc               unselect, then leave edit mode
     function handleKey(key, modifiers, screen) {
@@ -453,6 +462,14 @@ Singleton {
         }
         if (key === Qt.Key_P && options.pulse) {
             root.flipSelected("pulse");
+            return true;
+        }
+        if (key === Qt.Key_D && options.displays.length > 0) {
+            root.cycleSelected("display", options.displays, shift ? -1 : 1);
+            return true;
+        }
+        if (key === Qt.Key_V && options.variants.length > 0) {
+            root.cycleSelected("variant", options.variants, shift ? -1 : 1);
             return true;
         }
         if (key === Qt.Key_L && options.hover) {

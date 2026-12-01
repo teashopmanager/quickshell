@@ -221,12 +221,41 @@ Singleton {
     // ============================================================
     // LAYOUT
     // ============================================================
-    // Per side: bar.json > the style's layout > the default layout.
-    readonly property var layout: ({
+    // Per side: the "bar" settings > the style's layout > the default layout.
+    // A new object every time any bar setting is saved...
+    readonly property var wantedLayout: ({
         "left": layoutSide("left"),
         "center": layoutSide("center"),
         "right": layoutSide("right")
     })
+    // ...so the bar uses these instead: each side is only replaced when
+    // its modules really changed. Otherwise every saved setting (a look,
+    // a color) would rebuild every module, and edit mode's inspector with it.
+    property var layoutLeft: []
+    property var layoutCenter: []
+    property var layoutRight: []
+    // The whole layout, for reading (BarEditor, menus).
+    readonly property var layout: ({
+        "left": layoutLeft,
+        "center": layoutCenter,
+        "right": layoutRight
+    })
+
+    // Copies a side of wantedLayout over only when its content differs.
+    function updateLayout() {
+        const want = root.wantedLayout;
+        if (JSON.stringify(want.left) !== JSON.stringify(root.layoutLeft))
+            root.layoutLeft = want.left;
+
+        if (JSON.stringify(want.center) !== JSON.stringify(root.layoutCenter))
+            root.layoutCenter = want.center;
+
+        if (JSON.stringify(want.right) !== JSON.stringify(root.layoutRight))
+            root.layoutRight = want.right;
+
+    }
+
+    onWantedLayoutChanged: root.updateLayout()
 
     function layoutSide(side) {
         const fromSettings = settings.layout ? settings.layout[side] : undefined;
@@ -260,7 +289,10 @@ Singleton {
 
     }
 
-    Component.onCompleted: root.refresh()
+    Component.onCompleted: {
+        root.updateLayout();
+        root.refresh();
+    }
 
     // styles/_default.jsonc: every setting and its default.
     FileView {

@@ -17,6 +17,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "orange"
     readonly property string script: Quickshell.env("HOME") + "/.config/quickshell/features/controlmenu/modules/toggle/toggles.sh"
     readonly property string flag: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/quickshell-caffeine"
     property bool on: false
@@ -24,7 +26,7 @@ BarModule {
     icon: root.on ? "\u{F0176}" : "\u{F06CA}"
     textIcon: "caf"
     label: root.on ? "On" : ""
-    iconColor: root.on ? BarColors.accent : BarColors.muted
+    iconColor: root.on ? tintColor : BarColors.muted
     clickable: true
     onClicked: toggleProcess.running = true
 

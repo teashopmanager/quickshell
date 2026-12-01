@@ -16,6 +16,8 @@ import "../../components"
  *   "titleScroll": true     scroll a long title instead of "…"
  */
 BarModule {
+    // Own color in colored looks (edit mode can change it).
+    tint: "accent"
     readonly property string title: ToplevelManager.activeToplevel?.title ?? ""
     readonly property int maxLength: Appearance.data?.bar?.titleMaxLength ?? 0
 

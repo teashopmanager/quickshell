@@ -9,6 +9,8 @@ import "../../components"
  * Green above 50%, yellow above 20%, red below.
  */
 BarModule {
+    // Own color in colored looks (edit mode can change it).
+    tint: "green"
     readonly property UPowerDevice device: UPower.displayDevice
     readonly property int percent: Math.round((device?.percentage ?? 0) * 100)
     readonly property bool charging: device?.state === UPowerDeviceState.Charging

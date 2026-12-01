@@ -2,16 +2,30 @@
  * BarModule.qml
  * ------------------------------------------------------------
  * The building block for modules: an icon, a text, click and scroll.
- * Every module in modules/ (except Workspaces) starts from this:
+ * Every module in modules/ (except Workspaces and Tray) starts from this:
  *     BarModule {
  *         icon: ""        // a Nerd Font glyph
  *         label: "12:00"
+ *         tint: "green"    // the module's own color in colored looks
  *         clickable: true
  *         onClicked: mouse => console.log("clicked")
  *     }
  * Spacing, fonts, hover and dividers follow the chosen style.
  * In a left/right bar the label goes under the icon (or is hidden
  * with "compact": true), so keep labels short.
+ *
+ * HOW TO MODIFY:
+ *   ADD A LOOK:    add its name in BarStyle.moduleLooks, then draw it in
+ *                  the LOOKS section below (background, chip, colors).
+ *   CHANGE COLORS: iconColor is the module's color in every look. By
+ *                  default it is tintColor (the color chosen in edit mode,
+ *                  else the module's tint, else the accent in "plain").
+ *                  A module may still set iconColor for a status (muted
+ *                  = red); use tintColor for its normal color.
+ *
+ * NOTE: the look, color and "show" of a module are set per module in
+ * edit mode and read from BarStyle.moduleValue(moduleName, ...).
+ * moduleName is set by BarGroup when it creates the module.
  */
 
 import ".."
@@ -30,6 +44,16 @@ import Quickshell
 //     BarModule { menuRoute: "setup.bluetooth" }                  left click
 //     BarModule { menuRoute: "setup.audio"; menuButton: Qt.RightButton }
 // The other buttons still reach onClicked (e.g. mute on left click).
+//
+// EXPAND ON HOVER: set expand to a Component. It slides out after the
+// label while the mouse is over the module (a slider, buttons, ...).
+//     BarModule { expand: Component { Text { text: "more" } } }
+//
+// POPOUT ON HOVER: set popout to a Component. It opens in a small card
+// next to the bar after popoutDelay ms over the module, and stays open
+// while the mouse is over the module or the card. PopoutRow is a ready
+// "name  value" line for it.
+//     BarModule { popout: Component { PopoutRow { name: "IP"; value: "10.0.0.2" } } }
 Item {
     id: root
 
@@ -43,10 +67,27 @@ Item {
     // Short word used instead of the icon in Terminal. Each module
     // sets its own, e.g. textIcon: "vol".
     property string textIcon: ""
+    // The module's folder name ("volume"), set by BarGroup.
+    property string moduleName: ""
     // ============================================================
-    // LOOK
+    // LOOK (per module in edit mode, else the style's "look")
     // ============================================================
-    property color iconColor: BarColors.iconColor
+    // The module's own theme color name, used by every look except
+    // "plain" when no color is chosen in edit mode ("" = the accent).
+    property string tint: ""
+    // The look: the module's choice in edit mode, else the style's.
+    readonly property string look: {
+        const own = BarStyle.moduleValue(moduleName, "look", "");
+        return BarStyle.moduleLooks.includes(own) ? own : BarStyle.look;
+    }
+    // The color chosen in edit mode ("" = none).
+    readonly property string chosenColor: BarStyle.moduleValue(moduleName, "color", "")
+    // The module's normal color: chosen > tint (not in "plain") > accent.
+    readonly property color tintColor: chosenColor !== "" ? BarColors.named(chosenColor) : look === "plain" ? BarColors.iconColor : BarColors.named(tint)
+    // "both", "icon" or "text" (edit mode). A module without an icon
+    // keeps its text, and one without text keeps its icon.
+    readonly property string show: BarStyle.moduleValue(moduleName, "show", "both")
+    property color iconColor: tintColor
     property color labelColor: BarColors.foreground
     property bool bold: false
     // Keep the text in styles with "labels: false" (clock, recording).
@@ -81,9 +122,47 @@ Item {
     property string menuRoute: ""
     // The button that opens menuRoute; every other click goes to onClicked.
     property int menuButton: Qt.LeftButton
+    // ============================================================
+    // EXPAND AND POPOUT
+    // ============================================================
+    // Slides out after the label on hover (null = none).
+    property Component expand: null
+    // Card next to the bar on hover (null = none).
+    property Component popout: null
+    // ms over the module before the popout opens.
+    property int popoutDelay: 350
+    // True while the popout is open.
+    property bool popoutOpen: false
+    // True while the mouse is over the popout card.
+    property bool popoutHovered: false
+    // ============================================================
+    // STATE
+    // ============================================================
     readonly property bool vertical: BarStyle.vertical
-    readonly property bool showLabel: label !== "" && (BarStyle.showLabels || alwaysLabel)
+    readonly property bool hovered: hoverHandler.hovered
+    readonly property bool hasIcon: icon !== "" && !(show === "text" && hasLabel)
+    readonly property bool hasLabel: label !== "" && (BarStyle.showLabels || alwaysLabel)
+    readonly property bool showLabel: hasLabel && !(show === "icon" && icon !== "")
     readonly property bool useTextIcon: BarStyle.textIcons && textIcon !== ""
+    // ============================================================
+    // LOOKS: colors and shapes
+    // ============================================================
+    // The module's color in this look (status colors included).
+    readonly property color paint: iconColor
+    // Text and icons on top of a solid paint.
+    readonly property color ink: BarColors.onAccent
+    // Looks that paint the whole module, only the icon, or a line.
+    readonly property bool paintsModule: ["pill", "solid", "outline", "split"].includes(look)
+    readonly property bool hasChip: ["chip", "filled"].includes(look) && hasIcon && !useTextIcon
+    // Icon and text on a solid color use the dark ink.
+    readonly property bool iconOnPaint: look === "solid" || look === "filled" || (look === "split" && showLabel)
+    readonly property bool labelOnPaint: look === "solid" || (look === "split" && !hasIcon)
+    readonly property color shownIconColor: iconOnPaint ? ink : onColor ? BarColors.onAccent : useTextIcon ? BarColors.muted : paint
+    readonly property color shownLabelColor: labelOnPaint ? ink : onColor ? BarColors.onAccent : labelColor
+    // Space between the module's background and the bar edge across.
+    readonly property int bgInset: BarStyle.groupInset > 0 ? 1 : 3
+    // Round chip behind the icon (chip and filled).
+    readonly property int chipSize: Math.min(BarStyle.moduleHeight - 2, BarStyle.iconSize + 8)
 
     // hover highlight and a hand cursor
     // mouse.button: Qt.LeftButton, Qt.RightButton, ...
@@ -91,19 +170,160 @@ Item {
     // delta > 0: scroll up
     signal scrolled(int delta)
 
-    implicitWidth: vertical ? BarStyle.moduleHeight : content.implicitWidth + BarStyle.modulePadding * 2
-    implicitHeight: vertical ? content.implicitHeight + BarStyle.modulePadding * 2 : BarStyle.moduleHeight
-
     // Opens the Control Menu at menuRoute.
     function openMenu() {
         Quickshell.execDetached(["qs", "ipc", "-p", Quickshell.env("HOME") + "/.config/quickshell", "call", "controlmenu", "openAt", root.menuRoute]);
+    }
+
+    // The color with an alpha.
+    function alpha(c, a) {
+        return Qt.rgba(c.r, c.g, c.b, a);
+    }
+
+    // Opens or closes the popout after the mouse moved.
+    function updatePopout() {
+        if (root.popout === null || BarEditor.active) {
+            openTimer.stop();
+            root.popoutOpen = false;
+            return ;
+        }
+        if (root.hovered || root.popoutHovered) {
+            closeTimer.stop();
+            if (!root.popoutOpen)
+                openTimer.restart();
+
+        } else {
+            openTimer.stop();
+            closeTimer.restart();
+        }
+    }
+
+    implicitWidth: vertical ? BarStyle.moduleHeight : content.implicitWidth + BarStyle.modulePadding * 2
+    implicitHeight: vertical ? content.implicitHeight + BarStyle.modulePadding * 2 : BarStyle.moduleHeight
+    onHoveredChanged: updatePopout()
+    onPopoutHoveredChanged: updatePopout()
+
+    // Size changes (a longer value, a look with a chip) glide instead of jump.
+    Behavior on implicitWidth {
+        enabled: !root.vertical && BarStyle.animate
+
+        NumberAnimation {
+            duration: BarStyle.anim(160)
+            easing.type: Easing.OutCubic
+        }
+
+    }
+
+    Behavior on implicitHeight {
+        enabled: root.vertical && BarStyle.animate
+
+        NumberAnimation {
+            duration: BarStyle.anim(160)
+            easing.type: Easing.OutCubic
+        }
+
+    }
+
+    Connections {
+        function onActiveChanged() {
+            root.updatePopout();
+        }
+
+        target: BarEditor
+    }
+
+    HoverHandler {
+        id: hoverHandler
+    }
+
+    Timer {
+        id: openTimer
+
+        interval: root.popoutDelay
+        onTriggered: root.popoutOpen = true
+    }
+
+    Timer {
+        id: closeTimer
+
+        interval: 200
+        onTriggered: {
+            if (!root.hovered && !root.popoutHovered)
+                root.popoutOpen = false;
+
+        }
+    }
+
+    // LOOKS: the module's own background (pill, solid, outline, split).
+    Rectangle {
+        anchors.fill: parent
+        anchors.topMargin: root.vertical ? 1 : root.bgInset
+        anchors.bottomMargin: root.vertical ? 1 : root.bgInset
+        anchors.leftMargin: root.vertical ? root.bgInset : 0
+        anchors.rightMargin: root.vertical ? root.bgInset : 0
+        visible: root.paintsModule
+        radius: BarStyle.radius
+        color: root.look === "solid" ? root.paint : root.look === "pill" ? root.alpha(root.paint, 0.18) : root.look === "split" ? root.alpha(root.paint, 0.14) : "transparent"
+        border.width: root.look === "outline" ? 1 : 0
+        border.color: root.alpha(root.paint, 0.7)
+
+        // LOOKS: split, the solid block behind the icon.
+        Rectangle {
+            id: splitBlock
+
+            readonly property real end: root.vertical ? content.y + iconBox.y + iconBox.height + 1 - parent.anchors.topMargin : content.x + iconBox.x + iconBox.width + BarStyle.iconSpacing / 2
+
+            visible: root.look === "split" && root.hasIcon
+            width: root.vertical || !root.showLabel ? parent.width : end
+            height: root.vertical && root.showLabel ? end : parent.height
+            radius: parent.radius
+            color: root.paint
+
+            Behavior on color {
+                ColorAnimation {
+                    duration: BarStyle.anim(200)
+                }
+
+            }
+
+            // Square corners where the block meets the text.
+            Rectangle {
+                visible: root.showLabel
+                color: parent.color
+                x: root.vertical ? 0 : parent.width - width
+                y: root.vertical ? parent.height - height : 0
+                width: root.vertical ? parent.width : Math.min(parent.radius, parent.width)
+                height: root.vertical ? Math.min(parent.radius, parent.height) : parent.height
+            }
+
+        }
+
+        Behavior on color {
+            ColorAnimation {
+                duration: BarStyle.anim(200)
+            }
+
+        }
+
     }
 
     // Hover highlight.
     Rectangle {
         anchors.fill: parent
         radius: BarStyle.radius
-        color: root.clickable && mouseArea.containsMouse ? (root.onColor ? BarColors.hoverOnColor : BarColors.hover) : "transparent"
+        color: root.clickable && mouseArea.containsMouse ? (root.onColor || root.look === "solid" ? BarColors.hoverOnColor : BarColors.hover) : "transparent"
+    }
+
+    // LOOKS: underline, a line in the module's color.
+    Rectangle {
+        visible: root.look === "underline"
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: root.bgInset - 1
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: parent.width - BarStyle.modulePadding * 2
+        height: 2
+        radius: 1
+        color: root.paint
     }
 
     // Divider before the module (separators), except first in the group.
@@ -116,7 +336,7 @@ Item {
         y: root.vertical ? 0 : Math.round((parent.height - height) / 2)
     }
 
-    // Icon and label: side by side, or the label under the icon.
+    // Icon, label and expand: side by side, or the label under the icon.
     Grid {
         id: content
 
@@ -127,15 +347,48 @@ Item {
         horizontalItemAlignment: Grid.AlignHCenter
         verticalItemAlignment: Grid.AlignVCenter
 
-        // Icon, or its short word in Terminal.
-        Text {
-            id: iconText
+        // Icon (on a round chip in "chip" and "filled"), or its short word in Terminal.
+        Item {
+            id: iconBox
 
-            visible: root.icon !== ""
-            text: root.useTextIcon ? root.textIcon : root.icon
-            color: root.onColor ? BarColors.onAccent : root.useTextIcon ? BarColors.muted : root.iconColor
-            font.family: root.useTextIcon ? BarStyle.font : BarStyle.iconFont
-            font.pixelSize: root.useTextIcon ? BarStyle.labelSize : BarStyle.iconSize
+            visible: root.hasIcon
+            implicitWidth: root.hasChip ? root.chipSize : iconText.implicitWidth
+            implicitHeight: root.hasChip ? root.chipSize : iconText.implicitHeight
+
+            // LOOKS: chip and filled.
+            Rectangle {
+                anchors.fill: parent
+                visible: root.hasChip
+                radius: width / 2
+                color: root.look === "filled" ? root.paint : root.onColor ? root.alpha(BarColors.onAccent, 0.18) : root.alpha(root.paint, 0.2)
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: BarStyle.anim(200)
+                    }
+
+                }
+
+            }
+
+            Text {
+                id: iconText
+
+                anchors.centerIn: parent
+                text: root.useTextIcon ? root.textIcon : root.icon
+                color: root.shownIconColor
+                font.family: root.useTextIcon ? BarStyle.font : BarStyle.iconFont
+                font.pixelSize: root.useTextIcon ? BarStyle.labelSize : root.hasChip ? BarStyle.iconSize - 2 : BarStyle.iconSize
+
+                Behavior on color {
+                    ColorAnimation {
+                        duration: BarStyle.anim(200)
+                    }
+
+                }
+
+            }
+
         }
 
         // Label. With maxLabelWidth set and a longer text, it scrolls
@@ -146,7 +399,7 @@ Item {
             // Never wider than the bar in a vertical bar.
             readonly property int maxWidth: root.vertical ? BarStyle.moduleHeight - 2 : 100000
             // Space left for the label inside room (minus padding and icon).
-            readonly property int roomForLabel: root.useRoom && root.room > 0 ? Math.max(1, root.room - BarStyle.modulePadding * 2 - (iconText.visible ? iconText.implicitWidth + BarStyle.iconSpacing : 0)) : 0
+            readonly property int roomForLabel: root.useRoom && root.room > 0 ? Math.max(1, root.room - BarStyle.modulePadding * 2 - (iconBox.visible ? iconBox.implicitWidth + BarStyle.iconSpacing : 0)) : 0
             // The tightest of maxLabelWidth and room, 0 = no limit.
             readonly property int fit: root.vertical ? 0 : root.maxLabelWidth > 0 && roomForLabel > 0 ? Math.min(root.maxLabelWidth, roomForLabel) : Math.max(root.maxLabelWidth, roomForLabel)
             // Scrolls only in a horizontal bar, when the text does not fit.
@@ -168,7 +421,7 @@ Item {
                     id: labelText
 
                     text: root.label
-                    color: root.onColor ? BarColors.onAccent : root.labelColor
+                    color: root.shownLabelColor
                     font.family: BarStyle.font
                     font.pixelSize: BarStyle.labelSize
                     font.bold: root.bold
@@ -183,7 +436,7 @@ Item {
 
                     visible: labelBox.scrolls
                     text: root.scrollGap
-                    color: root.onColor ? BarColors.onAccent : BarColors.muted
+                    color: root.onColor || root.labelOnPaint ? root.shownLabelColor : BarColors.muted
                     font.family: BarStyle.font
                     font.pixelSize: BarStyle.labelSize
                 }
@@ -239,11 +492,51 @@ Item {
 
         }
 
+        // EXPAND: slides open while the mouse is over the module.
+        Item {
+            id: expandBox
+
+            readonly property bool open: root.expand !== null && root.hovered && !BarEditor.active && !root.vertical
+
+            visible: width > 0
+            width: open ? expandLoader.implicitWidth : 0
+            height: expandLoader.implicitHeight
+            clip: true
+
+            Loader {
+                id: expandLoader
+
+                active: expandBox.open || expandBox.width > 0
+                sourceComponent: root.expand
+                opacity: expandBox.open ? 1 : 0
+
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: BarStyle.anim(160)
+                    }
+
+                }
+
+            }
+
+            Behavior on width {
+                NumberAnimation {
+                    duration: BarStyle.anim(200)
+                    easing.type: Easing.OutCubic
+                }
+
+            }
+
+        }
+
     }
 
+    // Clicks and scrolling. Under the expand area, so its buttons and
+    // sliders get their own clicks.
     MouseArea {
         id: mouseArea
 
+        z: -1
         anchors.fill: parent
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
@@ -257,6 +550,23 @@ Item {
         onWheel: (wheel) => {
             return root.scrolled(wheel.angleDelta.y);
         }
+    }
+
+    // POPOUT: a card next to the bar, created only while open.
+    LazyLoader {
+        active: root.popoutOpen && root.popout !== null && root.visible
+        onActiveChanged: {
+            if (!active)
+                root.popoutHovered = false;
+
+        }
+
+        BarPopout {
+            module: root
+            content: root.popout
+            onHoveredChanged: root.popoutHovered = hovered
+        }
+
     }
 
 }

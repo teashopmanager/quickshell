@@ -16,6 +16,8 @@ import "../../components"
  */
 BarModule {
     id: root
+    // Own color in colored looks (edit mode can change it).
+    tint: "cyan"
     // Short word instead of the icon in text styles (Terminal).
     textIcon: "vol"
 
@@ -27,7 +29,7 @@ BarModule {
     menuButton: Qt.RightButton
 
     icon: muted ? "󰖁" : volume < 34 ? "󰕿" : volume < 67 ? "󰖀" : "󰕾"
-    iconColor: muted ? BarColors.error : BarColors.iconColor
+    iconColor: muted ? BarColors.error : tintColor
     label: muted ? "" : volume + "%"
     labelColor: muted ? BarColors.error : BarColors.foreground
     clickable: true

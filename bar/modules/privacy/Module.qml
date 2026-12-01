@@ -19,6 +19,8 @@ import Quickshell.Services.Pipewire
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "red"
     readonly property var nodes: Array.from(Pipewire.nodes.values)
     readonly property bool screen: root.nodes.some((node) => {
         return String(node.properties["node.name"] || "").startsWith("xdph");

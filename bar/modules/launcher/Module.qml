@@ -12,12 +12,14 @@ import Quickshell
  * Change the glyph in icon to use another logo.
  */
 BarModule {
+    // Own color in colored looks (edit mode can change it).
+    tint: "accent"
     // Folder of the shell, for the IPC calls.
     readonly property string config: Quickshell.env("HOME") + "/.config/quickshell"
 
     icon: "\u{F08C7}"
     textIcon: "app"
-    iconColor: BarColors.accent
+    iconColor: tintColor
     clickable: true
     onClicked: (mouse) => {
         const target = mouse.button === Qt.RightButton ? "launcher" : "controlmenu";

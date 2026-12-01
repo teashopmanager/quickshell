@@ -14,6 +14,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "yellow"
     readonly property string script: Quickshell.env("HOME") + "/.config/quickshell/features/controlmenu/modules/toggle/toggles.sh"
     property bool on: false
 

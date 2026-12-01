@@ -16,6 +16,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "orange"
     readonly property string terminal: "kitty"
     readonly property int intervalMinutes: 30
     property int count: 0
@@ -24,7 +26,7 @@ BarModule {
     icon: "\u{F06B0}"
     textIcon: "upd"
     label: String(root.count)
-    iconColor: BarColors.accent
+    iconColor: tintColor
     clickable: true
     onClicked: (mouse) => {
         if (mouse.button === Qt.RightButton)

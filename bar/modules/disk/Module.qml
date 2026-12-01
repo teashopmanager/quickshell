@@ -14,6 +14,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "teal"
     readonly property string mount: "/"
     readonly property int fullAt: 90
     property string free: ""
@@ -23,7 +25,7 @@ BarModule {
     icon: "\u{F02CA}"
     textIcon: "dsk"
     label: root.free
-    iconColor: root.usedPercent >= root.fullAt ? Theme.named("red") : BarColors.iconColor
+    iconColor: root.usedPercent >= root.fullAt ? Theme.named("red") : tintColor
 
     // "Avail Use%" for the mount, e.g. "1.4T 21%".
     Process {

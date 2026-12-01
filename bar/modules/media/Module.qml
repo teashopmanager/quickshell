@@ -20,6 +20,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "green"
     readonly property var players: Array.from(Mpris.players.values)
     readonly property var player: root.players.find((p) => {
         return p.isPlaying;

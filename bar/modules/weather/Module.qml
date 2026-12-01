@@ -30,6 +30,8 @@ import "../../../appearance" as Style
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "sky"
     // Chosen in Setup › System › Location: {name, detail, lat, lon}, or none for the IP location.
     readonly property var location: Style.Appearance.data.weather?.place ?? null
     readonly property string where: root.location ? root.location.lat + "," + root.location.lon : ""

@@ -14,6 +14,8 @@ import Quickshell.Io
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "accent"
     property bool on: false
 
     visible: root.on
@@ -21,7 +23,7 @@ BarModule {
     textIcon: "cap"
     label: "CAPS"
     alwaysLabel: !BarStyle.compact
-    iconColor: BarColors.accent
+    iconColor: tintColor
     labelColor: BarColors.accent
     bold: true
 

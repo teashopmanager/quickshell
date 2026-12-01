@@ -12,6 +12,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "lime"
     property int seconds: 0
 
     icon: "\u{F0150}"

@@ -15,6 +15,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "red"
     readonly property string scriptPath: Qt.resolvedUrl("../../../features/controlmenu/modules/capture/capture.sh").toString().replace(/^file:\/\//, "")
     property bool recording: false
     property int startedAt: 0      // seconds since 1970

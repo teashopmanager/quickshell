@@ -15,6 +15,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "orange"
     readonly property int warmAt: 70
     readonly property int hotAt: 85
     property string sensor: ""
@@ -24,7 +26,7 @@ BarModule {
     icon: "\u{F050F}"
     textIcon: "tmp"
     label: root.celsius + "°"
-    iconColor: root.celsius >= root.hotAt ? Theme.named("red") : root.celsius >= root.warmAt ? Theme.named("yellow") : BarColors.iconColor
+    iconColor: root.celsius >= root.hotAt ? Theme.named("red") : root.celsius >= root.warmAt ? Theme.named("yellow") : tintColor
     labelColor: root.celsius >= root.hotAt ? Theme.named("red") : BarColors.foreground
 
     // Prints the first CPU sensor's temp1_input path.

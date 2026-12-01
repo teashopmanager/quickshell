@@ -19,6 +19,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "accent"
     // e.g. "HH:mm", "h:mm AP", "HH:mm:ss"; one part per line in a vertical bar.
     readonly property string format: {
         const hours = BarStyle.clock24 ? "HH" : "hh";

@@ -15,6 +15,8 @@ import "../../components"
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "cyan"
     readonly property var source: Pipewire.defaultAudioSource
     readonly property bool muted: root.source?.audio?.muted ?? true
     readonly property real volume: root.source?.audio?.volume ?? 0
@@ -23,7 +25,7 @@ BarModule {
     icon: root.muted ? "\u{F036D}" : "\u{F036C}"
     textIcon: "mic"
     label: root.muted ? "" : Math.round(root.volume * 100) + "%"
-    iconColor: root.muted ? Theme.named("red") : BarColors.iconColor
+    iconColor: root.muted ? Theme.named("red") : tintColor
     clickable: true
     onClicked: {
         if (root.source?.audio)

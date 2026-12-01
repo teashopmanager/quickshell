@@ -12,6 +12,8 @@ import Quickshell.Io
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "purple"
     property int interval: 2000 // ms between updates
     property bool showMemory: false
     property int cpuPercent: 0
@@ -53,7 +55,7 @@ BarModule {
     clickable: true
     icon: showMemory ? "󰍛" : "󰻠"
     label: showMemory ? memUsedGb.toFixed(1) + "G" : cpuPercent + "%"
-    iconColor: percent >= 90 ? BarColors.error : percent >= 70 ? BarColors.warning : BarColors.iconColor
+    iconColor: percent >= 90 ? BarColors.error : percent >= 70 ? BarColors.warning : tintColor
     onClicked: showMemory = !showMemory
 
     Timer {

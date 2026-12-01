@@ -16,6 +16,8 @@ import Quickshell.Io
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "yellow"
     property int percent: 0
 
     // Short word instead of the icon in text styles (Terminal).

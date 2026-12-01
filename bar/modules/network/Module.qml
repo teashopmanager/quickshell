@@ -22,6 +22,8 @@ import Quickshell.Io
 BarModule {
     id: root
 
+    // Own color in colored looks (edit mode can change it).
+    tint: "pink"
     readonly property var wifiIcons: ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
     // Networking state from the last nmcli read, used by left click.
     property bool networkingOn: true
@@ -77,7 +79,7 @@ BarModule {
     icon: "󰤮"
     label: "offline"
     // Red when switched off, like volume when muted.
-    iconColor: root.isOff ? BarColors.error : BarColors.iconColor
+    iconColor: root.isOff ? BarColors.error : tintColor
     labelColor: root.isOff ? BarColors.error : BarColors.foreground
     clickable: true
     // Left click: all networking on or off; nmcli monitor triggers the refresh.

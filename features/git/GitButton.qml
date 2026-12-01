@@ -26,7 +26,7 @@ Rectangle {
     property bool dim: false
     property color labelColor: button.primary ? Style.Theme.accent : Style.Theme.textPrimary
 
-    signal clicked()
+    signal clicked
 
     implicitWidth: buttonRow.implicitWidth + Style.Theme.spacingMd * 2
     implicitHeight: buttonRow.implicitHeight + Style.Theme.spacingSm * 2
@@ -56,7 +56,6 @@ Rectangle {
             wrapMode: Text.NoWrap
             visible: button.keyText !== ""
         }
-
     }
 
     MouseArea {
@@ -66,5 +65,4 @@ Rectangle {
         hoverEnabled: true
         onClicked: button.clicked()
     }
-
 }

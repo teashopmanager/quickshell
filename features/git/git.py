@@ -25,16 +25,20 @@ USAGE:
     git.py stashdrop <id> <ref>         delete a stash
     git.py diff <id> <path>             the changed lines of one file
     git.py commitdiff <id> <hash>       what one commit changed (every file)
+    git.py stashdiff <id> <ref>         what a stash holds
     git.py stage <id> [path]            stage one file, or all of them
     git.py unstage <id> [path]          unstage one file, or all of them
     git.py pushto <id> <hash>           push up to that commit (it and the ones
                                         before it), keep the later ones local
     git.py undo <id>                    undo the last commit, keep its changes
-    git.py amend <id> [message]         add the changes to the last commit
+    git.py amend <id> [message] [--push]  add the changes to the last commit
                                         (only the staged ones, if some are staged)
     git.py deletebranch <id> <branch> [--force]
     git.py merge <id> <branch>          merge a branch into the current one
     git.py abortmerge <id>              give up a merge with conflicts
+    git.py accounts                     the GitHub accounts (Host aliases in ~/.ssh/config)
+    git.py testaccount <alias>          ssh -T: which GitHub user the key belongs to
+    git.py setaccount <id> <alias>      push / pull this repo with that account
 
 WHERE PROJECTS COME FROM (state/git.json, all optional):
     "roots":    folders searched for normal repos (default ["~/Projects"]),
@@ -55,19 +59,33 @@ NOTE:
 - Errors come back as {"ok": false, "error": "..."}; the window shows them.
 - Pull is --ff-only, so it never makes merge commits by surprise.
 - Commit and amend take only the staged files when some are staged (like
-  by file), else everything. During a merge they always take everything.
+  lazygit), else everything. During a merge they always take everything.
 - Discard never touches ignored files (state/, wallpapers, ...).
 - Undo and amend refuse a commit that is already pushed (that would need
   a force push, which can lose work on GitHub).
+- ACCOUNTS: one Host alias per GitHub account in ~/.ssh/config, e.g.
+      Host github-school
+          HostName github.com
+          User git
+          IdentityFile ~/.ssh/id_ed25519_school
+          IdentitiesOnly yes
+  A repo uses an account through its remote: git@github-school:me/repo.git.
+  setaccount (i in the repo window) rewrites the remote and checks that the account can reach the
+  repo (else it changes nothing). The GitHub user name of each alias is
+  cached in state/git.json "accounts".
+- ssh never asks anything (BatchMode): a key with a password needs
+  ssh-agent, or push / fetch fail with the reason.
 """
 
 import json
 import os
+import re
 import subprocess
 import sys
 
 HOME = os.path.expanduser("~")
 STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "state", "git.json")
+SSH_CONFIG = os.path.join(HOME, ".ssh", "config")
 DEFAULT_SEPARATE = [
     {"name": "quickshell", "gitDir": "~/.shell-git", "workTree": "~/.config/quickshell"},
     {"name": "nvim", "gitDir": "~/.nvim-git", "workTree": "~/.config/nvim"},
@@ -155,8 +173,15 @@ def git_args(p):
 
 
 def run(cmd, cwd=None, check=True, timeout=60):
-    result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout,
-                            env=dict(os.environ, GIT_TERMINAL_PROMPT="0", LC_ALL="C"))
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", LC_ALL="C")
+    # No password / host key questions: there is no terminal to answer them.
+    env.setdefault("GIT_SSH_COMMAND", "ssh -o BatchMode=yes")
+    try:
+        result = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        if check:
+            fail("Timed out: " + " ".join(cmd[:4]))
+        return subprocess.CompletedProcess(cmd, 1, "", "timed out")
     if check and result.returncode != 0:
         fail(result.stderr or result.stdout)
     return result
@@ -167,12 +192,85 @@ def git(p, *args, check=True, timeout=60):
     return run(git_args(p) + list(args), cwd=p["workTree"], check=check, timeout=timeout)
 
 
+def parse_remote(url):
+    """-> (kind, host, path): kind is "https", "ssh" or "" (unknown).
+    https://github.com/me/repo.git, git@github-school:me/repo.git,
+    ssh://git@github.com/me/repo"""
+    m = re.match(r"^https?://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.+?)(?:\.git)?/?$", url)
+    if m:
+        return "https", m.group(1), m.group(2)
+    m = re.match(r"^ssh://(?:[^@/]+@)?([^/:]+)(?::\d+)?/(.+?)(?:\.git)?/?$", url) or \
+        re.match(r"^(?:[^@/:]+@)?([^/:]+):(?!/)(.+?)(?:\.git)?/?$", url)
+    if m:
+        return "ssh", m.group(1), m.group(2)
+    return "", "", ""
+
+
+_HOSTS = None
+
+
+def github_hosts():
+    """Host aliases in ~/.ssh/config that go to github.com:
+    [{"alias", "identity"}], "github.com" itself first (the default key)."""
+    global _HOSTS
+    if _HOSTS is not None:
+        return _HOSTS
+    entries = []
+    current = None
+    try:
+        with open(SSH_CONFIG, encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        lines = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = re.split(r"[\s=]+", line, maxsplit=1)
+        key, value = parts[0].lower(), (parts[1].strip() if len(parts) > 1 else "")
+        if key == "host":
+            current = {"names": value.split(), "hostname": "", "identity": ""}
+            entries.append(current)
+        elif key == "match":
+            current = None
+        elif current is not None and key == "hostname":
+            current["hostname"] = value
+        elif current is not None and key == "identityfile" and not current["identity"]:
+            current["identity"] = value
+    hosts = [{"alias": "github.com", "identity": "default key"}]
+    for e in entries:
+        for name in e["names"]:
+            if any(c in name for c in "*?!"):
+                continue
+            if name == "github.com":
+                if e["identity"]:
+                    hosts[0]["identity"] = short(expand(e["identity"]))
+            elif e["hostname"].lower() == "github.com":
+                hosts.append({"alias": name, "identity": short(expand(e["identity"])) if e["identity"] else ""})
+    _HOSTS = hosts
+    return hosts
+
+
 def github_slug(url):
-    """git@github.com:me/repo.git or https://github.com/me/repo -> me/repo"""
-    if "github.com" not in url:
-        return ""
-    tail = url.split("github.com", 1)[1].lstrip(":/")
-    return tail[:-4] if tail.endswith(".git") else tail
+    """Any GitHub remote (also via a Host alias) -> me/repo, else ""."""
+    kind, host, path = parse_remote(url)
+    aliases = {h["alias"] for h in github_hosts()}
+    if (kind == "https" and host == "github.com") or (kind == "ssh" and host in aliases):
+        return path
+    return ""
+
+
+def account_info(p, remote):
+    """Which account the repo pushes with:
+    {"kind": "ssh", "alias", "login"} / {"kind": "https", "login": bool} / {"kind": ""}"""
+    kind, host, _ = parse_remote(remote)
+    if kind == "ssh" and github_slug(remote):
+        login = load_settings().get("accounts", {}).get(host, "")
+        return {"kind": "ssh", "alias": host, "login": login}
+    if kind == "https" and host == "github.com":
+        helper = git(p, "config", "--get-urlmatch", "credential.helper", "https://github.com", check=False).stdout.strip()
+        return {"kind": "https", "alias": "", "login": "", "hasLogin": helper != ""}
+    return {"kind": "", "alias": "", "login": ""}
 
 
 def summary(p, fetch=False):
@@ -192,6 +290,7 @@ def summary(p, fetch=False):
     remote = git(p, "remote", "get-url", "origin", check=False).stdout.strip()
     info["remote"] = remote
     info["github"] = github_slug(remote)
+    info["account"] = account_info(p, remote)
     info["hasCommits"] = git(p, "rev-parse", "-q", "--verify", "HEAD", check=False).returncode == 0
     info["merging"] = git(p, "rev-parse", "-q", "--verify", "MERGE_HEAD", check=False).returncode == 0
     return info
@@ -523,6 +622,9 @@ def cmd_amend(args):
         git(p, "commit", "--amend", "-m", message)
     else:
         git(p, "commit", "--amend", "--no-edit")
+    if "--push" in args:
+        push(p)
+        out({"ok": True, "message": "Changed the last commit and pushed"})
     out({"ok": True, "message": "Changed the last commit"})
 
 
@@ -566,15 +668,19 @@ def cmd_commitdiff(args):
     result = git(p, "show", "--no-color", "--diff-merges=first-parent", "--format=%an  ·  %cr%n", commit, check=False)
     if result.returncode != 0:
         fail(result.stderr)
+    lines = diff_lines(result.stdout)
+    out({"ok": True, "path": commit, "lines": lines[:3000], "truncated": len(lines) > 3000})
+
+
+def diff_lines(text):
+    """git diff/show output -> lines, one "▸ path" line per file."""
     lines = []
     in_header = False
-    for line in result.stdout.splitlines():
+    for line in text.splitlines():
         if line.startswith("diff --git "):
-            # One line per file instead of git's header.
             lines.append("▸ " + line.split(" b/", 1)[-1])
             in_header = True
         elif in_header and not line.startswith("@@"):
-            # index, ---, +++, new file mode, ... (skip until the first hunk)
             if line.startswith("Binary files"):
                 lines.append("(binary file)")
         else:
@@ -582,7 +688,19 @@ def cmd_commitdiff(args):
             if line == "" and lines and lines[-1] == "":
                 continue
             lines.append(line)
-    out({"ok": True, "path": commit, "lines": lines[:3000], "truncated": len(lines) > 3000})
+    return lines
+
+
+def cmd_stashdiff(args):
+    p, ref = find(args[0]), args[1]
+    result = git(p, "stash", "show", "-p", "--include-untracked", "--no-color", ref, check=False)
+    if result.returncode != 0:
+        # Older git without --include-untracked for show.
+        result = git(p, "stash", "show", "-p", "--no-color", ref, check=False)
+    if result.returncode != 0:
+        fail(result.stderr)
+    lines = diff_lines(result.stdout) or ["(empty stash)"]
+    out({"ok": True, "path": ref, "lines": lines[:3000], "truncated": len(lines) > 3000})
 
 
 def cmd_stage(args):
@@ -607,6 +725,55 @@ def cmd_unstage(args):
     out({"ok": True, "message": "Unstaged " + (os.path.basename(path) if path else "everything")})
 
 
+def test_alias(alias):
+    """-> (login, error). GitHub answers ssh -T with "Hi <login>!"."""
+    result = run(["ssh", "-T", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8",
+                  "-o", "StrictHostKeyChecking=accept-new", "git@" + alias], check=False, timeout=20)
+    text = (result.stderr or "") + (result.stdout or "")
+    m = re.search(r"Hi ([\w.-]+)!", text)
+    if m:
+        # Only the accounts are written (not the defaults load_settings adds).
+        try:
+            with open(STATE, encoding="utf-8") as f:
+                raw = json.load(f)
+        except (OSError, ValueError):
+            raw = {}
+        raw.setdefault("accounts", {})[alias] = m.group(1)
+        save_settings(raw)
+        return m.group(1), ""
+    return "", text.strip() or "no answer from GitHub"
+
+
+def cmd_accounts(args):
+    cached = load_settings().get("accounts", {})
+    out({"ok": True, "accounts": [dict(h, login=cached.get(h["alias"], "")) for h in github_hosts()]})
+
+
+def cmd_testaccount(args):
+    login, error = test_alias(args[0])
+    if not login:
+        fail(args[0] + ": " + error)
+    # Not "alias": that key means "a new repo's shell alias" to the window.
+    out({"ok": True, "host": args[0], "login": login, "message": args[0] + " is " + login})
+
+
+def cmd_setaccount(args):
+    p, alias = find(args[0]), args[1]
+    old = git(p, "remote", "get-url", "origin", check=False).stdout.strip()
+    slug = github_slug(old)
+    if not slug:
+        fail("This repo has no GitHub remote (Publish it first)")
+    new = "git@" + alias + ":" + slug + ".git"
+    git(p, "remote", "set-url", "origin", new)
+    # Can this account reach the repo? If not, put the old remote back.
+    check = git(p, "ls-remote", "--heads", "origin", check=False, timeout=25)
+    if check.returncode != 0:
+        git(p, "remote", "set-url", "origin", old)
+        fail("Kept the old account: " + alias + " can't reach " + slug + ".\n" + check.stderr.strip())
+    login, _ = test_alias(alias)
+    out({"ok": True, "message": slug + " now uses " + (login or alias)})
+
+
 COMMANDS = {
     "list": cmd_list,
     "show": cmd_show,
@@ -629,8 +796,12 @@ COMMANDS = {
     "merge": cmd_merge,
     "abortmerge": cmd_abortmerge,
     "commitdiff": cmd_commitdiff,
+    "stashdiff": cmd_stashdiff,
     "stage": cmd_stage,
     "unstage": cmd_unstage,
+    "accounts": cmd_accounts,
+    "testaccount": cmd_testaccount,
+    "setaccount": cmd_setaccount,
 }
 
 if __name__ == "__main__":

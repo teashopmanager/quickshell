@@ -25,7 +25,7 @@ import "./greeter" as GreeterParts
  *   picking an image turns the live background off. Transition (awww
  *   type and duration) and Slideshow (on/off, random, interval, next) are saved
  *   in state/wallpaper.json through WallpaperService.setSetting().
- * - Routes: style.theme, style.bar.style, style.bar.position,
+ * - Routes: style.theme, style.bar.bar-style, style.bar.position,
  *   style.bar.compact, style.bar.behavior, style.bar.plugins, style.bar.edit-layout,
  *   style.bar.saved-bars, style.terminal, style.screensaver, style.switcher, style.greeter
  *   Behavior (animations, hover cards), Plugins (on/off per module),
@@ -41,7 +41,7 @@ import "./greeter" as GreeterParts
  * - Add wallpapers to ~/.config/quickshell/wallpapers; they appear too.
  * - Change which fonts are listed in appearance/FontManager.qml.
  * - Add rows to rows for more Style entries (Font, Background, ...).
- * - Routes: style.theme, style.bar.style, style.bar.position,
+ * - Routes: style.theme, style.bar.bar-style, style.bar.position,
  *   style.bar.plugins, style.bar.edit-layout, style.bar.saved-bars,
  *   style.terminal, style.screensaver, style.switcher, style.greeter
  *

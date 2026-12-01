@@ -1,17 +1,25 @@
 # bar/
 
 The bar: one per screen, made of plugins in groups, drawn in a style.
+Every color comes from the theme, so the bar follows Style › Theme.
 
 ```
-Bar.qml          one window per screen, three sections (left, center, right), edit mode
+Bar.qml          one window per screen, three sections (left, center, right),
+                 edit mode keys and the drag ghost
 BarModules.qml   loads modules/<name>/Module.qml by name, no list to keep up to date
-BarStyle.qml     the chosen style: styles/_default.jsonc + styles/<id>.jsonc + your overrides
-BarColors.qml    every bar color: background, groups, shades, rainbow, text contrast
-BarEditor.qml    edit mode and every layout change (IPC "baredit")
+BarStyle.qml     the chosen style: styles/_default.jsonc + styles/<id>.jsonc + your
+                 "bar" settings; module looks and Behavior
+BarColors.qml    every bar color: background, groups, shades, rainbow, text contrast,
+                 named("green") for theme colors by name
+BarEditor.qml    edit mode, layout changes, the inspector's saving and keys,
+                 Behavior switches, snapshot() for Saved bars (IPC "baredit")
 BarBackdrop.qml  reads the wallpaper colors behind the bar for readable text
-components/      BarSection, BarGroup, BarModule, BarArrow, BarDropSlot, BarEditOverlay,
-                 BarInspector + InspectorChip (edit mode), BarPopout + PopoutRow
-                 (hover cards), BarSlider + BarIconButton (expand areas)
+components/      BarSection, BarGroup, BarModule, BarArrow, BarDropSlot,
+                 BarEditOverlay      edit mode frame, click to select, drag
+                 BarInspector        the card under a selected module
+                 InspectorChip, InspectorToggle   its buttons and switches
+                 BarPopout, PopoutRow             hover cards
+                 BarSlider, BarIconButton         hover slide-outs
 modules/<name>/  one folder per plugin (Module.qml)
 styles/*.jsonc   one file per style
 scripts/         wallpaper_strip.py (Pillow), list_modules.sh
@@ -19,90 +27,144 @@ scripts/         wallpaper_strip.py (Pillow), list_modules.sh
 
 ## Plugins (`modules/`)
 
-battery, bluetooth, brightness, caffeine, capslock, clock, date, disk, dnd,
-language, launcher, media, mic, netspeed, network, nightlight, powerprofile,
-privacy, recording, submap, temp, title, tray, updates, uptime, usage,
-volume, weather, workspaces.
+| Plugin | Hover card | Slide-out | Pulse |
+|---|---|---|---|
+| battery | status, time left, power, health | | below 15 % |
+| bluetooth | adapter, connected devices (battery) | | |
+| brightness | | slider | |
+| clock | month calendar with week numbers | the date | |
+| disk | mount, free, used | | |
+| media | cover, song, album, progress | previous / next | |
+| mic | | slider | |
+| network | connection, network, signal, IP | | |
+| recording | | | while recording |
+| temp | temperature, warm / hot limits | | |
+| updates | count, what the clicks do | | |
+| uptime | up since, uptime | | |
+| usage | CPU, memory | | |
+| volume | | slider | |
+| weather | place, now, temperature | | |
+| workspaces | | | |
+
+Without extras: caffeine, capslock, date, dnd, language, launcher,
+netspeed, nightlight, powerprofile, privacy, submap, title, tray.
+Middle click on volume mutes the microphone; scroll on workspaces switches.
 
 **Add one:** copy `modules/clock/` to `modules/<name>/` and edit `Module.qml`.
-Give it a `tint` (a theme color name like `"green"`) for the colored looks.
-Optional extras on any `BarModule`:
+It starts from `BarModule { icon; label; tint; onClicked: ... }`. Its
+**first comment line** is the description shown in Style › Bar › Plugins
+and in the inspector. It shows up without any list to edit.
+
+- `tint`: the module's own theme color name (`"green"`), used by every look
+  except `plain`. A status color (muted = red) goes in `iconColor`; use
+  `tintColor` for the normal color.
+- Optional extras, each gets its own switch in the inspector:
 
 ```qml
 expand: Component { BarSlider { value: 0.5; onMoved: v => ... } }   // slides out on hover
 popout: Component { PopoutRow { name: "IP"; value: "10.0.0.2" } }   // card on hover
 pulse: percent < 15                                                 // icon fades in and out
+pulseLabel: "Pulse when low"                                        // the pulse's switch
 ```
-It starts from `BarModule { icon; label; onClicked: ... }`. Its **first
-comment line** is the description shown in Style › Bar › Plugins. It shows
-up there without any list to edit.
 
 ## Styles (`styles/`)
 
-`.jsonc` files with full-line `//` comments. Every style follows the theme
-(colors are theme names: `"colors": ["blue", "green"]`). A style only holds what differs
-from `_default.jsonc`, which documents every key (height, background,
-opacity, groups, colors, round, padding, workspace and clock looks, ...).
+`.jsonc` files with full-line `//` comments. A style only holds what
+differs from `_default.jsonc`, which documents every key (height,
+background, opacity, groups, colors, round, padding, look, workspace and
+clock looks, ...). Colors are theme names (`"colors": ["blue", "green"]`),
+never hex, so every style follows the theme. Chips is the newest: round
+islands, icons on chips, the ring workspaces.
 
-**Add one:** copy a file, change what you want. It appears in Style › Bar.
+**Add one:** copy a file, change what you want. It appears in Style › Bar ›
+Bar style.
 
 ## Module looks
 
-How each module is drawn: `plain`, `colored`, `chip`, `square`, `filled`,
+How a module is drawn: `plain`, `colored`, `chip`, `square`, `filled`,
 `pill`, `solid`, `outline`, `underline`, `split`, `edge`, `dot`. A style sets
 one for every module with `"look"`; edit mode changes single modules.
 Workspaces has its own: `box`, `fill`, `text`, `underline`, `dot`,
 `bracket`, `pill` and `ring` (pill and ring slide to the active one).
-
-Every color is a theme color name, so everything follows Style › Theme.
-
-**Edit mode inspector:** click a module in edit mode. Change its look,
-color and icon/text; "Reset" makes it follow the style again.
-Keys: `Tab` next module, `1-9` look, `C` color, `I` icon/text, `H` hover
-card, `E` slide-out, `P` pulse, `A` this look on every module,
-`Backspace` reset, `Esc` close (twice: leave).
-Saved in `state/appearance.json`:
-
-```json
-"bar": { "look": "chip", "modules": { "media": { "look": "pill", "color": "green", "show": "icon" } } }
-```
+The clock shows a clock icon in every look except `plain`.
 
 **Add a look:** add its name to `moduleLooks` (and `lookLabels`) in
 `BarStyle.qml`, then draw it in `components/BarModule.qml` (search "LOOKS").
 It shows up in the inspector by itself.
 
-## Behavior
+## Edit mode
 
-Control Menu › Style › Bar › Behavior (or `qs ipc call baredit toggleSetting
-animations | popouts | expands`). Saved in the "bar" group, so Saved bars
-keep them:
+Start: Style › Bar › Edit layout, or `qs ipc call baredit toggle`.
+
+- **Drag** a module onto another (green line) or an empty slot (new group).
+  A drag starts when the mouse moves, so a plain click selects.
+- **Right-click** removes a module.
+- **Click** selects it and opens the **inspector** under it: look, color,
+  icon/text, and the module's own switches (hover card, slide-out, hover
+  highlight, pulse; only the ones it has). "Reset" makes it follow the
+  style again, "This look on all" gives every module its look.
+
+| Key | Does |
+|---|---|
+| `Tab` / `Shift+Tab` | next / previous module |
+| `1`-`9` | look number n |
+| `C` / `Shift+C` | next / previous color |
+| `I` | icon and text, icon only, text only |
+| `H` `E` `L` `P` | hover card, slide-out, hover highlight, pulse on/off |
+| `A` | this look on every module |
+| `Backspace` | reset the module |
+| `Esc` | close the inspector, again: leave edit mode |
+
+The keys work both in the bar and in the inspector (Hyprland gives the
+keyboard to the inspector's popup, so it passes them on).
+
+Saved at once in `state/appearance.json`:
 
 ```json
-"bar": { "animations": true, "popouts": true, "expands": true, "popoutDelay": 350 }
+"bar": {
+  "look": "chip",
+  "modules": {
+    "media": { "look": "pill", "color": "green", "show": "icon" },
+    "clock": { "popout": false },
+    "battery": { "pulse": false, "hover": false }
+  }
+}
 ```
 
-`animations: false` makes everything instant (and long labels are cut
-with "…" instead of scrolling). A single module's card, slide-out or pulse
-is switched in the inspector (keys `H`, `E`, `P`); off in Behavior wins.
+## Behavior
 
-**Saved bars** (Style › Bar › Saved bars) store `BarEditor.snapshot()`:
-the bar exactly as it is, including what comes from the style file.
+Control Menu › Style › Bar › Behavior, or
+`qs ipc call baredit toggleSetting animations | popouts | expands | hoverHighlight`.
 
-**Performance:** the layout is only replaced per side when its modules
-change, so saving a look, a color or a switch never rebuilds the bar.
+```json
+"bar": { "animations": true, "popouts": true, "expands": true, "hoverHighlight": true, "popoutDelay": 350 }
+```
+
+- `animations: false`: everything is instant, no pulse, long labels are
+  cut with "…" instead of scrolling.
+- `popouts` / `expands` / `hoverHighlight: false`: no hover cards / no
+  slide-outs / no background under the mouse, on any module.
+- `popoutDelay`: ms over a module before its card opens (Fast 150,
+  Normal 350, Slow 800).
+
+Off here always wins over a module's own switch in the inspector.
 
 ## Layout and settings
 
-The "bar" group in `state/appearance.json` wins over the style: `style`, `position`, `compact`,
-`height`, `opacity`, `layout`. The layout is sides › groups › plugin names:
+The "bar" group in `state/appearance.json` wins over the style: `style`,
+`position`, `compact`, `height`, `width`, `opacity`, `layout`, `look`,
+`modules` and the Behavior keys above. The layout is sides › groups ›
+plugin names:
 
 ```json
 { "left": [["workspaces"]], "center": [["title"]], "right": [["volume", "network"], ["clock"]] }
 ```
 
-Edit it by dragging in **edit mode** (Style › Bar › Edit layout, or
-`qs ipc call baredit toggle`): drop a plugin on another one or an empty slot,
-right-click removes, Esc leaves.
+**Saved bars** (Style › Bar › Saved bars) store `BarEditor.snapshot()`:
+the bar exactly as it is, including the layout and look that come from
+the style file, every module's settings and Behavior. Using a saved bar
+gives the same bar even after the style file changed. Bars saved before
+this only hold your own settings; save them again to make them complete.
 
 ## Notes
 
@@ -111,3 +173,7 @@ right-click removes, Esc leaves.
 - Text color is picked for contrast against the group, the bar and the
   wallpaper behind it. Don't hardcode text colors in a plugin.
 - A plugin that needs its screen declares `property ShellScreen screen`.
+- The bar reads `BarStyle.layoutLeft`, `layoutCenter` and `layoutRight`,
+  which are only replaced when that side's modules change. Saving a look,
+  a color or a switch therefore never rebuilds the modules. Don't bind the
+  sections to a layout object that is rebuilt on every settings change.

@@ -11,8 +11,8 @@ exists.
 | File | Holds | Set in |
 |---|---|---|
 | `appearance.json` | theme, font, sizes, effects, window sizes | Style |
-| `bar.json` | bar style, position, layout | Style › Bar, edit mode |
-| `bar-presets.json` | saved bars | Style › Bar › Saved bars |
+| `bar.json` | bar style, position, layout, module looks, Behavior, plugin settings (world clocks, timer, ...) | Style › Bar, edit mode |
+| `bar-presets.json` | saved bars, each a complete copy of `bar.json` | Style › Bar › Saved bars |
 | `wallpaper.json` | current image, transition, slideshow | Style › Background |
 | `livewallpaper.json` | the playing video | Style › Background › Live |
 | `notifications.json` | popup position, timeout, Do Not Disturb | Trigger › Notifications |

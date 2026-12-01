@@ -9,14 +9,14 @@ import "../../../appearance" as Style
  * ------------------------------------------------------------
  * Current weather and temperature, e.g. "4°C" with a cloud icon.
  * The temperature is shown in every bar mode, compact too.
- *   left click    switch between °C and °F (remembered in appearance.json)
+ *   left click    switch between °C and °F (remembered in state/bar.json)
  *   middle click  update now
  *   right click   3-day forecast, hour by hour, in a terminal (forecast.py)
  * The label shows "…" while it updates.
  *
  * HOW TO MODIFY:
- * - CHANGE THE PLACE: Setup › System › Location (saved as "weather.place"
- *   in appearance.json; none = your location from your IP address).
+ * - CHANGE THE PLACE: Setup › System › Location (saved as "place"
+ *   in state/weather.json; none = your location from your IP address).
  * - CHANGE THE TERMINAL: set terminal if you don't use kitty.
  *
  * NOTE:
@@ -40,7 +40,7 @@ BarModule {
     readonly property int intervalMinutes: 30
     property real celsius: 0
     readonly property int fahrenheit: Math.round(root.celsius * 9 / 5 + 32)
-    // Saved as "weatherFahrenheit" in the bar block of appearance.json.
+    // Saved as "weatherFahrenheit" in state/bar.json.
     readonly property bool useFahrenheit: BarStyle.settings.weatherFahrenheit === true
     property bool hasData: false
     property string glyph: "\u{F0590}"

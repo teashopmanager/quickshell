@@ -5,8 +5,8 @@
  * delete the bars you saved.
  *
  * HOW TO MODIFY:
- * - They live in appearance.json as "barPresets": { "<name>": { the
- *   whole "bar" block } }, so you can also edit or rename them there.
+ * - They live in state/bar-presets.json as { "<name>": { the whole
+ *   "bar" block } }, so you can also edit or rename them there.
  * - A saved bar is BarEditor.snapshot(): complete, so using it gives the
  *   same bar even after the style file changed. Bars saved before that
  *   only hold your own settings; save them again to make them complete.

@@ -10,7 +10,7 @@ import "components"
  * You don't need to edit this file:
  *   - how it looks:             styles/ (one .jsonc file per style)
  *   - where it sits:            "position" (top/bottom/left/right) in a style,
- *                               or "bar": { "position": "left" } in appearance.json
+ *                               or "position": "left" in state/bar.json
  *   - which modules and where:  "layout", see styles/_default.jsonc,
  *                               or drag them in edit mode (BarEditor.qml)
  *   - new modules:              a folder in modules/

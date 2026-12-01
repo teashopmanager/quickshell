@@ -17,7 +17,7 @@ import "../../components"
  *   The cities: right click, or Control Menu › Style › Bar › Plugin
  *   settings › World clocks (add, rename, move, remove). Saved as
  *     "worldClocks": [["NYC", "America/New_York"], ["TYO", "Asia/Tokyo"]]
- *   in "bar" in state/appearance.json.
+ *   in state/bar.json.
  */
 BarModule {
     id: root

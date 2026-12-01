@@ -17,7 +17,7 @@
  * (plain, chip, pill, ...). Each module can have its own look, color
  * and "show" (icon/text), set in edit mode and saved as
  *     "bar": { "modules": { "media": { "look": "chip", "color": "green" } } }
- * in state/appearance.json. moduleValue() reads them.
+ * in state/bar.json. moduleValue() reads them.
  * ADD A LOOK: add its name to moduleLooks (and lookLabels), then draw it
  * in components/BarModule.qml (search for "LOOKS").
  *
@@ -33,7 +33,7 @@
  * anim(ms) gives the duration to use, or 0 when animations are off.
  */
 
-// The chosen style is saved as "style" in the "bar" group of state/appearance.json
+// The chosen style is saved as "style" in state/bar.json (the "bar" group)
 // (Control Menu › Style › Bar writes it through Appearance).
 // Optional in the same group (they win over the style):
 //     "position": "left"            top | bottom | left | right

@@ -14,7 +14,7 @@ import "../../components"
  *   text       accent-colored, bold text
  *   underline  normal text with an accent line under it
  * 24/12-hour and seconds: Control Menu › Setup › System › Date & Time
- * ("bar": { "clock24", "clockSeconds" } in state/appearance.json).
+ * ("clock24", "clockSeconds" in state/bar.json).
  *
  * In every look except "plain" it has a clock icon.
  * Variants (edit mode): Digital, Stacked, Words ("sju över åtta"),

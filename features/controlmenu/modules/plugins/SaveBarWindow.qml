@@ -5,7 +5,7 @@
  * Saved bars › Save current bar).
  *
  * HOW TO MODIFY:
- * - Presets end up in appearance.json under "barPresets".
+ * - Presets end up in state/bar-presets.json.
  * - What is saved is TopBar.BarEditor.snapshot(): the bar exactly as it is
  *   now, including what comes from the style file (layout, look), every
  *   module's look/color/switches and Style › Bar › Behavior.

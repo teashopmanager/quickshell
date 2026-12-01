@@ -13,7 +13,7 @@ import "../../components"
  *
  * HOW TO MODIFY:
  *   The location: Control Menu › Style › Bar › Plugin settings › Sun
- *   location (your own, "sunLat" / "sunLon" in "bar"), else the one in
+ *   location (your own, "sunLat" / "sunLon" in state/bar.json), else the one in
  *   Setup › Location (weather), else Stockholm.
  *
  * NOTE: the sun math is NOAA's solar calculator, right within a minute.

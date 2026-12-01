@@ -5,7 +5,7 @@
  * that one module looks and behaves: look, variant, display, color, what
  * it shows, and its hover card, slide-out, highlight and pulse. Every change is saved at once as
  *     "bar": { "modules": { "media": { "look": "chip", "color": "green", "popout": false } } }
- * in state/appearance.json and the bar updates live.
+ * in state/bar.json and the bar updates live.
  * BarEditOverlay opens it (inside a BarPopout) when you click a module.
  *
  * HOW TO MODIFY:

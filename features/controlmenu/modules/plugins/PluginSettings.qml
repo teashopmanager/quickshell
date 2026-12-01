@@ -2,7 +2,7 @@
  * PluginSettings.qml
  * ------------------------------------------------------------
  * Submenu Style › Bar › Plugin settings: the settings of single bar
- * plugins, so you never edit state/appearance.json by hand.
+ * plugins, so you never edit state/bar.json by hand.
  *   World clocks   add a city (searchable time zones), rename, move, remove
  *   Timer          the minutes it starts from
  *   Ping           which host it measures against

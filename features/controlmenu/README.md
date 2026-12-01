@@ -17,7 +17,7 @@ modules/                 one file per root entry, with its own folder for window
 | Apps | Installed apps |
 | Learn | Keybindings, wiki search (Hyprland, Arch, Neovim, Quickshell) |
 | Trigger | Capture, Toggle, Notifications, Emoji, Translate, Text from screen, QR code, Transcode, System monitor, Projects, Kill window, Speedtest |
-| Style | Theme, Font, Background, Bar (style, position, behavior, plugins, edit layout, saved bars), Terminal, Screensaver, Switcher, Greeter |
+| Style | Theme, Font, Background, Bar (style, position, behavior, plugin settings, plugins, edit layout, saved bars), Terminal, Screensaver, Switcher, Greeter |
 | Install / Remove | Packages (pacman, AUR via yay) and web apps |
 | Setup | Audio, Wi-Fi, Bluetooth, keyboard, mouse, display, power, battery, date and time, default apps, location, Hyprland |
 | About | System information |
@@ -60,7 +60,7 @@ group (only sorts rows), and either action: () => ... or rows: [ ... ]
 | Edit layout, Reset layout | `modules/plugins/Plugins.qml` | edit mode (`bar/BarEditor.qml`), back to the style's layout |
 | Saved bars | `modules/plugins/BarPresets.qml`, `SaveBarWindow.qml` | save the bar exactly as it is (`BarEditor.snapshot()`), use or delete |
 
-Saved bars are in `state/appearance.json` as `"barPresets": { "<name>": { … } }`;
+Saved bars are in `state/bar-presets.json` as `{ "<name>": { … } }`;
 the one in use gets a ✓. Per-module looks and switches are set in edit
 mode's inspector, see `bar/README.md`.
 

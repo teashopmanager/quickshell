@@ -15,7 +15,7 @@
  *     right-click a module removes it from the bar
  *
  * Every change is saved as "bar": { "layout": ... } in
- * state/appearance.json, which wins over the style's layout. So your
+ * state/bar.json, which wins over the style's layout. So your
  * layout stays the same when you change style. Control Menu › Style ›
  * Bar › Reset layout removes it, and the style's layout is used again.
  *
@@ -189,7 +189,7 @@ Singleton {
         return result;
     }
 
-    // Shows a layout at once and saves it to appearance.json.
+    // Shows a layout at once and saves it to state/bar.json.
     // BarStyle.settings is updated directly, because the bar must not
     // wait for (or miss) the file change.
         function save(layout) {

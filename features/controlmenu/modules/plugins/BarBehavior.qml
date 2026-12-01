@@ -13,7 +13,7 @@
  * NOTE:
  * - Saved as "bar": { "animations", "popouts", "expands", "hoverHighlight",
  *   "popoutDelay" }
- *   in state/appearance.json, so Saved bars keep them.
+ *   in state/bar.json, so Saved bars keep them.
  * - Single modules can turn their card, slide-out or pulse off in edit
  *   mode's inspector; "off" here wins over them.
  * - keepOpen: the bar changes while the menu stays open.

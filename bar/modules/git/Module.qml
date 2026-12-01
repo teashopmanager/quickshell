@@ -18,7 +18,7 @@ import "../../components"
  *
  * HOW TO MODIFY:
  *   Which repo: Control Menu › Style › Bar › Plugin settings › Git repo,
- *   or in "bar" in state/appearance.json. The default is your qsgit:
+ *   or in state/bar.json. The default is your qsgit:
  *   history in ~/.shell-git, files in ~/.config/quickshell.
  *     "gitWorkTree": "~/.config/quickshell"      the files
  *     "gitDir": "~/.shell-git"                    the history ("" = a normal

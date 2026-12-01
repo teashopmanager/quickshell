@@ -52,9 +52,9 @@
   // "tab"        tabs hanging from the top edge
   "groups": "none",
   // "theme"    groups in the theme's surface and accent colors
-  // "rainbow"  every group in the next color of the rainbow (Pride)
+  // "rainbow"  every group in the next color of the rainbow
   // "shades"   groups in shades of the theme's accent and gray
-  // A list of theme color names, one per group in turn (Elements):
+  // A list of theme color names, one per group in turn:
   // ["blue", "green", "yellow", "orange"]. Names: accent, red, orange,
   // yellow, green, teal, cyan, blue, sky, purple, magenta, pink, lime.
   "colors": "theme",

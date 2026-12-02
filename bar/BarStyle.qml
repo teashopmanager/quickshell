@@ -250,6 +250,13 @@ Singleton {
     // The git plugin's repo: the files, and the history ("" = a normal repo).
     readonly property string gitWorkTree: typeof settings.gitWorkTree === "string" && settings.gitWorkTree !== "" ? settings.gitWorkTree : "~/.config/quickshell"
     readonly property string gitDir: typeof settings.gitDir === "string" ? settings.gitDir : "~/.shell-git"
+    // Services the services plugin shows and starts / stops.
+    readonly property var devServices: Array.isArray(settings.devServices) ? settings.devServices : ["postgresql"]
+    // Minutes of a focus session, and the saved bar to switch to ("" = keep the bar).
+    readonly property int focusMinutes: Number.isInteger(settings.focusMinutes) && settings.focusMinutes > 0 ? settings.focusMinutes : 25
+    readonly property string focusBar: typeof settings.focusBar === "string" ? settings.focusBar : ""
+    // A finished command this long (seconds) or longer sends a notification; 0 = never.
+    readonly property int lastCommandNotify: Number.isInteger(settings.lastCommandNotify) && settings.lastCommandNotify >= 0 ? settings.lastCommandNotify : 10
     // The sun plugin's own place {lat, lon}, or null (= the weather location).
     readonly property var sunPlace: typeof settings.sunLat === "number" && typeof settings.sunLon === "number" ? ({
         "lat": settings.sunLat,

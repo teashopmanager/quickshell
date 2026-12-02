@@ -9,18 +9,23 @@
  *   Git repo       which repo the git plugin shows
  *   Power          the watts that fill its bar or ring
  *   Sun location   the weather location, or your own coordinates
+ *   Services       which systemd services the services plugin shows, and
+ *                  the sudoers rule that lets it start / stop them
+ *   Focus          how long a focus session is, and which saved bar it uses
+ *   Last command   after how many seconds a finished command notifies you
  *
  * HOW TO MODIFY:
  * - ADD A SETTING: add its default in bar/BarStyle.qml (PLUGIN SETTINGS),
  *   read it there in the plugin, and add a row here that calls
  *   root.set("<key>", value). Choices are rows with "current" and keepOpen;
  *   free text uses input.ask(...).
- * - The choices: timerChoices, pingChoices, powerChoices below.
+ * - The choices: timerChoices, pingChoices, powerChoices, focusChoices,
+ *   notifyChoices below.
  *
  * NOTE:
  * - Everything is saved in the "bar" group, so Saved bars keep it too.
  * - Routes: style.bar.plugin-settings.<world-clocks | timer | ping |
- *   git-repo | power | sun-location>. The worldclock plugin opens World
+ *   git-repo | power | sun-location | services | focus | last-command>. The worldclock plugin opens World
  *   clocks on right click; edit mode's inspector has a Settings button.
  * - Add city uses the same window as Setup › Date & Time, in pick mode
  *   (it only picks a zone, it never changes the system's time zone).
@@ -38,13 +43,31 @@ Scope {
 
     property string icon: "\u{F0493}"
     property string label: "Plugin settings"
-    property string description: "World clocks, timer, ping, git repo, power, sun"
-    property var keywords: ["plugin", "settings", "world clock", "timezone", "timer", "ping", "git", "power", "sun", "inställningar"]
+    property string description: "World clocks, timer, ping, git repo, power, sun, services, focus"
+    property var keywords: ["plugin", "settings", "world clock", "timezone", "timer", "ping", "git", "power", "sun", "services", "focus", "inställningar"]
     readonly property string routeBase: "style.bar.plugin-settings"
     readonly property var cities: TopBar.BarStyle.worldClocks
     readonly property var timerChoices: [5, 10, 15, 20, 25, 30, 45, 50, 60, 90]
     readonly property var pingChoices: [["1.1.1.1", "Cloudflare"], ["8.8.8.8", "Google"], ["9.9.9.9", "Quad9"]]
     readonly property var powerChoices: [15, 20, 30, 45, 65, 100]
+    readonly property var focusChoices: [15, 25, 45, 50, 60, 90]
+    // Seconds a command must run before it notifies; 0 = never.
+    readonly property var notifyChoices: [0, 10, 30, 60, 300]
+    readonly property var services: TopBar.BarStyle.devServices
+    // Saved bars, for Focus › Bar.
+    readonly property var barNames: Object.keys(Style.Appearance.data?.barPresets ?? ({
+    })).sort()
+    // The sudoers rule that lets the services plugin start and stop
+    // exactly these services (and nothing else) without a password.
+    readonly property string sudoersCommand: {
+        const units = root.services.map((name) => {
+            return name.includes(".") ? name : name + ".service";
+        });
+        const commands = units.map((unit) => {
+            return "/usr/bin/systemctl start " + unit + ", /usr/bin/systemctl stop " + unit;
+        }).join(", ");
+        return "echo \"$USER ALL=(root) NOPASSWD: " + commands + "\" | sudo tee /etc/sudoers.d/50-services && sudo chmod 440 /etc/sudoers.d/50-services && sudo visudo -c";
+    }
     // Repos with their history in their own folder, from your Git window's
     // state/git.json ("separate"), else your qsgit and nvimgit.
     property var separateRepos: [{
@@ -197,6 +220,125 @@ Scope {
                 });
             }
         }]
+    }, {
+        "icon": "\u{F0493}",
+        "label": "Services",
+        "description": root.services.length > 0 ? root.services.join("  ·  ") : "None",
+        "keywords": ["services", "systemd", "postgresql", "docker", "sudoers", "tjänster"],
+        "rows": root.services.map((name) => {
+            return {
+                "icon": "\u{F048B}",
+                "label": name,
+                "description": "Shown by the services plugin",
+                "searchable": false,
+                "rows": [{
+                    "icon": "\u{F0A7A}",
+                    "label": "Remove",
+                    "description": "Stop showing " + name + " (the service itself is not touched)",
+                    "searchable": false,
+                    "action": () => {
+                        root.set("devServices", root.services.filter((s) => {
+                            return s !== name;
+                        }));
+                        root.reopen("services");
+                    }
+                }]
+            };
+        }).concat([{
+            "icon": "\u{F0415}",
+            "label": "Add service",
+            "description": "A systemd service name, e.g. redis or mariadb",
+            "searchable": false,
+            "action": () => {
+                return root.askThen("services", "Add service", "A systemd service, e.g. redis, mariadb or docker", "", (text) => {
+                    const name = text.trim().replace(/\.service$/, "");
+                    if (name !== "" && !root.services.includes(name))
+                        root.set("devServices", root.services.concat([name]));
+
+                });
+            }
+        }, {
+            "icon": "\u{F018F}",
+            "label": "Copy sudoers command",
+            "description": "Lets the plugin start / stop these without a password; paste it in a terminal",
+            "searchable": false,
+            "action": () => {
+                if (root.services.length === 0) {
+                    Quickshell.execDetached(["notify-send", "-a", "Quickshell", "No services", "Add a service first."]);
+                    return ;
+                }
+                Quickshell.execDetached(["wl-copy", root.sudoersCommand]);
+                Quickshell.execDetached(["notify-send", "-a", "Quickshell", "Sudoers command copied", "Paste it in a terminal. Run it again after you add or remove a service."]);
+            }
+        }])
+    }, {
+        "icon": "\u{F04FE}",
+        "label": "Focus",
+        "description": TopBar.BarStyle.focusMinutes + " min" + (TopBar.BarStyle.focusBar !== "" ? "  ·  bar " + TopBar.BarStyle.focusBar : "  ·  keeps your bar"),
+        "keywords": ["focus", "pomodoro", "do not disturb", "fokus"],
+        "rows": [{
+            "icon": "\u{F051B}",
+            "label": "Length",
+            "description": TopBar.BarStyle.focusMinutes + " min",
+            "searchable": false,
+            "rows": root.focusChoices.map((minutes) => {
+                return {
+                    "icon": "\u{F051B}",
+                    "label": minutes + " min",
+                    "current": minutes === TopBar.BarStyle.focusMinutes,
+                    "keepOpen": true,
+                    "searchable": false,
+                    "action": () => {
+                        return root.set("focusMinutes", minutes);
+                    }
+                };
+            })
+        }, {
+            "icon": "\u{F0C4F}",
+            "label": "Bar",
+            "description": TopBar.BarStyle.focusBar !== "" ? TopBar.BarStyle.focusBar : "Keep the bar you have",
+            "searchable": false,
+            "rows": [{
+                "icon": "\u{F0C4F}",
+                "label": "Keep the bar you have",
+                "current": TopBar.BarStyle.focusBar === "",
+                "keepOpen": true,
+                "searchable": false,
+                "action": () => {
+                    return root.set("focusBar", undefined);
+                }
+            }].concat(root.barNames.map((name) => {
+                return {
+                    "icon": "\u{F0C4F}",
+                    "label": name,
+                    "description": "Saved bar, used while focusing",
+                    "current": name === TopBar.BarStyle.focusBar,
+                    "keepOpen": true,
+                    "searchable": false,
+                    "action": () => {
+                        return root.set("focusBar", name);
+                    }
+                };
+            }))
+        }]
+    }, {
+        "icon": "\u{F018D}",
+        "label": "Last command",
+        "description": TopBar.BarStyle.lastCommandNotify > 0 ? "Notifies after " + root.seconds(TopBar.BarStyle.lastCommandNotify) : "Never notifies",
+        "keywords": ["last command", "terminal", "zsh", "notify", "kommando"],
+        "rows": root.notifyChoices.map((secs) => {
+            return {
+                "icon": "\u{F009A}",
+                "label": secs === 0 ? "Never" : "After " + root.seconds(secs),
+                "description": secs === 0 ? "Only show it in the bar" : "Notify when a command that ran this long finishes",
+                "current": secs === TopBar.BarStyle.lastCommandNotify,
+                "keepOpen": true,
+                "searchable": false,
+                "action": () => {
+                    return root.set("lastCommandNotify", secs);
+                }
+            };
+        })
     }]
     // Add city, then one submenu per city.
     readonly property var cityRows: [{
@@ -276,6 +418,11 @@ Scope {
     // Saves one "bar" setting (undefined removes it).
     function set(key, value) {
         Style.Appearance.setValue("bar", key, value);
+    }
+
+    // 30 -> "30 s", 300 -> "5 min".
+    function seconds(secs) {
+        return secs >= 60 ? Math.round(secs / 60) + " min" : secs + " s";
     }
 
     // Opens the Control Menu at a route under Plugin settings.

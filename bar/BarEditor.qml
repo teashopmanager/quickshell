@@ -74,7 +74,7 @@ Singleton {
     property var moduleCategories: ({
     })
     // The order of the categories in the Add plugin list; others come last.
-    readonly property var categoryOrder: ["Desktop", "Time and weather", "Sound and media", "Network", "System", "Other"]
+    readonly property var categoryOrder: ["Desktop", "Time and weather", "Sound and media", "Network", "Development", "System", "Other"]
     // ============================================================
     // ADD PLUGIN (the + buttons and key N in edit mode)
     // ============================================================

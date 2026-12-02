@@ -123,6 +123,16 @@ BarModule {
         printErrors: false
         onFileChanged: view.reload()
         onLoaded: root.parse(view.text())
+        // No file yet (after a reboot, before the first command): a missing
+        // file can't be watched, so look again until the hook creates it.
+        onLoadFailed: retry.start()
+    }
+
+    Timer {
+        id: retry
+
+        interval: 3000
+        onTriggered: view.reload()
     }
 
     // Every second while running; every 30 s to let a finished one go.

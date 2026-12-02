@@ -22,7 +22,8 @@ exists.
 | `greeter.json` | login and lock style, background | Style › Greeter |
 | `weather.json` | your weather place | Setup › Location |
 | `hidden-apps.json` | apps hidden from the launcher | Launcher (Ctrl+H) |
-| `git.json` | where Projects looks for repos | Projects (New repo), or by hand |
+| `git.json` | where Projects looks for repos; repos with their own history folder (also used by the bar's project plugins) | Projects (New repo), or by hand |
+| `worktime.json` | minutes per project per day, the last 14 days | the bar's worktime plugin |
 
 Want them backed up? Remove the `state/*` lines from `.gitignore`. Note
 that `weather.json` then shows where you live.

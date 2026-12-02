@@ -29,7 +29,7 @@ Everything follows the active theme (32 themes in `themes/`) and updates live.
 
 | Part | What it does |
 |---|---|
-| **Bar** | 45 plugins (`bar/modules/`), 13 styles (`bar/styles/`), 12 module looks, displays (bar, ring, graph, ...) and variants per plugin, hover cards and sliders, edit mode with drag and drop, a + to add plugins and an inspector, Behavior and plugin settings in the Control Menu, saved bars, any screen edge, compact mode. Every color follows the theme |
+| **Bar** | 55 plugins (`bar/modules/`, incl. developer plugins: last command, ports, services, ssh, ollama, project, GitHub CI, TODOs, work time, focus), 13 styles (`bar/styles/`), 12 module looks, displays (bar, ring, graph, ...) and variants per plugin, hover cards and sliders, edit mode with drag and drop, a + to add plugins and an inspector, Behavior and plugin settings in the Control Menu, saved bars, any screen edge, compact mode. Every color follows the theme |
 | **Control Menu** | Apps, Learn, Trigger, Style, Install/Remove, Setup, About, System. Searchable, fully keyboard-driven |
 | **Launcher** | Desktop apps with fuzzy search, hide/unhide apps |
 | **Clipboard** | History with previews for images, colors, links, paths and code |
@@ -85,11 +85,13 @@ unless marked AUR. Install with `yay -S ...` to get both.
 | `pacman-contrib`, `yay` | update count in the bar, Install/Remove |
 | `fastfetch`, `pciutils` | About window, GPU name in the system monitor |
 | `speedtest-cli` | network speed test |
-| `github-cli` | Projects: new repos and Publish |
+| `github-cli` | Projects: new repos and Publish; the bar's github plugin (CI and PRs) |
+| `ripgrep` | the bar's todos plugin |
+| `ollama` | the bar's ollama plugin (only shown while it runs) |
 | `ffmpeg` | thumbnails for live wallpapers, `scripts/compress-videos.sh` |
 | `greetd` | the login screen (greeter), see `scripts/sync-greeter.sh` |
 | `dolphin`, `neovim`, `brave` | file manager, editor and web apps (change in `services/EditorService.qml` and `install.sh`) |
-| `zsh` | the terminal prompt styles |
+| `zsh` | the terminal prompt styles; the bar's lastcommand plugin (one line in `~/.zshrc`, see [bar/README.md](bar/README.md#developer-plugins)) |
 
 ## Install
 
@@ -155,6 +157,7 @@ sudo visudo -c
 | `20-battery-limit` | battery charge limit | see the header of `features/controlmenu/modules/setup/battery/battery.sh` |
 | `30-datetime` | timezone and NTP | `<user> ALL=(root) NOPASSWD: /usr/bin/timedatectl set-timezone *, /usr/bin/timedatectl set-ntp *` |
 | `40-power` | lid behavior | see the header of `features/controlmenu/modules/setup/power/power.py` |
+| `50-services` | the bar's services plugin: start / stop your dev services | Style › Bar › Plugin settings › Services › Copy sudoers command (`<user> ALL=(root) NOPASSWD: /usr/bin/systemctl start postgresql.service, /usr/bin/systemctl stop postgresql.service`) |
 
 Without the rules everything else works; those settings show an error.
 
@@ -213,6 +216,7 @@ first change in the Control Menu. More in [state/README.md](state/README.md).
 | `notifications.json`, `screensaver.json`, `switcher.json`, `terminal.json`, `greeter.json` | settings of each feature |
 | `weather.json` | your weather place |
 | `hidden-apps.json` | apps hidden from the launcher |
+| `worktime.json` | the bar's worktime plugin: minutes per project per day |
 | `git.json` | where Projects looks for repos (`roots`, `separate`) |
 
 Edits to these files apply live (the shell watches them).

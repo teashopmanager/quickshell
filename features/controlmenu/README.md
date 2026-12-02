@@ -55,7 +55,7 @@ group (only sorts rows), and either action: () => ... or rows: [ ... ]
 | Bar style | `modules/Style.qml` | every style in `bar/styles/`, one list (all follow the theme) |
 | Position, Compact | `modules/Style.qml` | where the bar sits, icons only |
 | Behavior | `modules/plugins/BarBehavior.qml` | animations, hover cards, hover sliders, hover highlight, card delay |
-| Plugin settings | `modules/plugins/PluginSettings.qml` (+ `TextInputWindow.qml`) | world clocks (add a city from every time zone, rename, move, remove), timer, ping, git repo, power, sun location |
+| Plugin settings | `modules/plugins/PluginSettings.qml` (+ `TextInputWindow.qml`) | world clocks (add a city from every time zone, rename, move, remove), timer, ping, git repo, power, sun location, services (add, remove, copy the sudoers rule), focus (length, saved bar), last command (notify after) |
 | Plugins | `modules/plugins/BarPlugins.qml` | every module on or off |
 | Edit layout, Reset layout | `modules/plugins/Plugins.qml` | edit mode (`bar/BarEditor.qml`), back to the style's layout |
 | Saved bars | `modules/plugins/BarPresets.qml`, `SaveBarWindow.qml` | save the bar exactly as it is (`BarEditor.snapshot()`), use or delete (Delete asks "Are you sure you want to delete the bar …?" first, `ui/ConfirmPopup.qml`) |

@@ -18,13 +18,15 @@ BarApps.qml      an app's icon and name from its id (title, workspaces, scratchp
 components/      BarSection, BarGroup, BarModule, BarArrow, BarDropSlot,
                  BarEditOverlay      edit mode frame, click to select, drag
                  BarInspector        the card under a selected module
+                 BarAddButton, BarAddPicker       edit mode's + and Add plugin list
                  InspectorChip, InspectorToggle   its buttons and switches
                  BarPopout, PopoutRow             hover cards
                  BarSlider, BarIconButton         hover slide-outs
                  displays/           Bar, Ring, Dots, Steps, Graph (a module's value)
 modules/<name>/  one folder per plugin (Module.qml), drawn variants in variants/
 styles/*.jsonc   one file per style
-scripts/         wallpaper_strip.py (Pillow), list_modules.sh
+scripts/         wallpaper_strip.py (Pillow), list_modules.sh (name, description,
+                 category of every plugin)
 ```
 
 ## Settings: `state/bar.json`
@@ -186,6 +188,13 @@ itself. The first one is the default.
 
 Start: Style › Bar › Edit layout, or `qs ipc call baredit toggle`.
 
+- **Add** a plugin with the **+** at the inner edge of each side (end of
+  the left, both ends of the center, start of the right), or key `N` to
+  add one right after the selected module. The list shows the plugins
+  not on the bar, grouped by category; about six rows show, scroll or
+  type to search. `Enter` adds it to the group next to the +, `Shift+Enter`
+  as a new group of its own. The new module is selected, so the
+  inspector opens on it.
 - **Drag** a module onto another (green line) or an empty slot (new group).
   A drag starts when the mouse moves, so a plain click selects.
 - **Right-click** removes a module.
@@ -198,6 +207,7 @@ Start: Style › Bar › Edit layout, or `qs ipc call baredit toggle`.
 | Key | Does |
 |---|---|
 | `Tab` / `Shift+Tab` | next / previous module |
+| `N` | add a plugin after the selected module (the Add plugin list) |
 | `1`-`9` | look number n |
 | `V` / `Shift+V` | next / previous variant |
 | `D` / `Shift+D` | next / previous display |
@@ -208,6 +218,9 @@ Start: Style › Bar › Edit layout, or `qs ipc call baredit toggle`.
 | `A` | this look on every module |
 | `Backspace` | reset the module |
 | `Esc` | close the inspector, again: leave edit mode |
+
+In the Add plugin list: type to search, `↑` `↓` (or `Tab`) to choose,
+`Enter` to add, `Shift+Enter` to add as a new group, `Esc` to close it.
 
 The keys work both in the bar and in the inspector (Hyprland gives the
 keyboard to the inspector's popup, so it passes them on).
@@ -252,7 +265,7 @@ on chips, the ring workspaces.
 
 | To add | Do this |
 |---|---|
-| A plugin | copy `modules/clock/` to `modules/<name>/`, edit `Module.qml`. Its first comment sentence is its description in Style › Bar › Plugins and the inspector. No list to edit |
+| A plugin | copy `modules/clock/` to `modules/<name>/`, edit `Module.qml`. Its first comment sentence is its description in Style › Bar › Plugins, the inspector and the Add plugin list. A `Category: System` line in the header groups it in the Add plugin list (Desktop, Time and weather, Sound and media, Network, System; none = Other; order in `BarEditor.categoryOrder`). No list to edit |
 | A style | copy a file in `styles/`, change what you want; it appears in Style › Bar › Bar style |
 | A look | its name in `moduleLooks` (and `lookLabels`) in `BarStyle.qml`, then draw it in `components/BarModule.qml` (search "LOOKS"); it shows up in the inspector |
 | A display | a file in `components/displays/` with `value` (0-1), `color` and optionally `history`; its name in `moduleDisplays`, `displayLabels` and `displayFiles` in `BarStyle.qml` |

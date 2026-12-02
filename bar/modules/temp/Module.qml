@@ -11,6 +11,8 @@ import "../../components"
  * Finds the CPU sensor (coretemp, k10temp, zenpower, cpu_thermal) in
  * /sys/class/hwmon at start, then reads it every 3 seconds.
  * Hidden if no CPU sensor is found.
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

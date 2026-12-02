@@ -13,6 +13,8 @@ import "../.."
  *   scroll        passed on to the program
  * Hidden when no program has a tray icon.
  * Not a BarModule: it shows one icon per program.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 Item {
     id: root

@@ -18,6 +18,8 @@ import "../../components"
  *
  * NOTE: the sun math is NOAA's solar calculator, right within a minute.
  * Above the polar circle there may be no sunrise or sunset ("—").
+ *
+ * Category: Time and weather (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

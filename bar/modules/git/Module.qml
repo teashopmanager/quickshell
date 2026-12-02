@@ -23,6 +23,8 @@ import "../../components"
  *     "gitWorkTree": "~/.config/quickshell"      the files
  *     "gitDir": "~/.shell-git"                    the history ("" = a normal
  *                                                 repo with .git inside)
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

@@ -15,6 +15,8 @@ import "../../components"
  * HOW TO MODIFY:
  *   The watts that fill a bar or ring (and turn the icon yellow): Control
  *   Menu › Style › Bar › Plugin settings › Power ("powerMax" in state/bar.json).
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

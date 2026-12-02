@@ -13,6 +13,8 @@ import "../../components"
  * HOW TO MODIFY:
  * - lowAt: where the pulsing starts.
  * - Add a line to the card: copy a PopoutRow in "popout".
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

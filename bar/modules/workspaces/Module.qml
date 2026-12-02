@@ -30,6 +30,8 @@ import "../.."
  *
  * NOTE: this is not a BarModule (it draws its own buttons), so it reads
  * its look and color from BarStyle.moduleValue itself.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 Item {
     id: root

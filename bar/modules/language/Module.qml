@@ -11,6 +11,8 @@ import Quickshell.Io
  * The active keyboard layout (SV / EN / ...). Click to switch layout.
  * Compact: the short code takes the icon's place, since the name is hidden.
  * ADD A LANGUAGE: add its name (as Hyprland reports it) to codes.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

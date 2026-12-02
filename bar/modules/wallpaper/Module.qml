@@ -15,6 +15,8 @@ import "../../components"
  *
  * HOW TO MODIFY:
  *   Wallpapers come from WallpaperService (~/.config/quickshell/wallpapers).
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

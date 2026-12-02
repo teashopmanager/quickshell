@@ -13,6 +13,8 @@ import Quickshell.Services.UPower
  * Needs power-profiles-daemon:
  *     sudo pacman -S power-profiles-daemon
  *     sudo systemctl enable --now power-profiles-daemon
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

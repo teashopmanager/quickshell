@@ -70,6 +70,42 @@ Singleton {
     // name -> short description: the first // comment line of its Module.qml.
     property var moduleDescriptions: ({
     })
+    // name -> category: the "Category:" line of its Module.qml ("Other" without).
+    property var moduleCategories: ({
+    })
+    // The order of the categories in the Add plugin list; others come last.
+    readonly property var categoryOrder: ["Desktop", "Time and weather", "Sound and media", "Network", "System", "Other"]
+    // ============================================================
+    // ADD PLUGIN (the + buttons and key N in edit mode)
+    // ============================================================
+    // Where a new module goes, or null when the list is closed:
+    // {side, group, index, place, screen}. place is "start" / "end" (a +
+    // at the start / end of a side) or "after" (key N: after the selected
+    // module). index is where it goes in that group.
+    property var picker: null
+    // What you typed in the list, and the highlighted row.
+    property string pickerQuery: ""
+    property int pickerIndex: 0
+    // The modules you can add: not on the bar, matching the search, sorted
+    // by category then name: [{name, description, category}].
+    readonly property var pickerItems: {
+        const query = root.pickerQuery.trim().toLowerCase();
+        const rank = (category) => {
+            const at = root.categoryOrder.indexOf(category);
+            return at >= 0 ? at : root.categoryOrder.length;
+        };
+        return root.unusedModules.map((name) => {
+            return {
+                "name": name,
+                "description": root.moduleDescriptions[name] || "",
+                "category": root.moduleCategories[name] || "Other"
+            };
+        }).filter((item) => {
+            return query === "" || item.name.toLowerCase().includes(query) || item.description.toLowerCase().includes(query);
+        }).sort((a, b) => {
+            return rank(a.category) - rank(b.category) || a.name.localeCompare(b.name);
+        });
+    }
     // Every module on the bar: {name, side, group}.
     readonly property var usedModules: {
         const list = [];
@@ -103,6 +139,7 @@ Singleton {
 
     function stop() {
         root.cancel();
+        root.closePicker();
         root.deselect();
         root.active = false;
     }
@@ -119,6 +156,7 @@ Singleton {
     // ============================================================
     // Called when a module is pressed.
     function begin(fromSpot, name, screenName, position) {
+        root.closePicker();
         root.from = fromSpot;
         root.dragName = name;
         root.dragScreen = screenName;
@@ -257,6 +295,7 @@ Singleton {
     // ============================================================
     // Selects the module at a place, or unselects it if it already is.
     function select(spot) {
+        root.closePicker();
         if (root.isSelected(spot.side, spot.group, spot.index, spot.screen))
             root.deselect();
         else
@@ -428,8 +467,14 @@ Singleton {
     //   S                 the module's settings (Control Menu)
     //   V / Shift+V       next / previous variant
     //   Backspace         the module follows the style again
+    //   N                 add a plugin after the selected module
     //   Esc               unselect, then leave edit mode
-    function handleKey(key, modifiers, screen) {
+    // While the Add plugin list is open it takes every key (pickerKey).
+    function handleKey(key, modifiers, screen, text) {
+        // The Add plugin list takes every key while it is open.
+        if (root.picker !== null)
+            return root.pickerKey(key, modifiers, text);
+
         const shift = (modifiers & Qt.ShiftModifier) !== 0;
         if (key === Qt.Key_Escape) {
             if (root.selected)
@@ -440,6 +485,19 @@ Singleton {
         }
         if (key === Qt.Key_Tab || key === Qt.Key_Backtab) {
             root.selectNext(key === Qt.Key_Backtab || shift ? -1 : 1, screen);
+            return true;
+        }
+        // N: add a plugin after the selected module (else at the right).
+        if (key === Qt.Key_N) {
+            const s = root.selected;
+            root.openPicker(s ? {
+                "side": s.side,
+                "group": s.group,
+                "index": s.index + 1,
+                "place": "after",
+                "afterName": s.name,
+                "screen": s.screen
+            } : root.edgeTarget("right", "start", screen));
             return true;
         }
         const s = root.selected;
@@ -578,6 +636,110 @@ Singleton {
         })) === JSON.stringify(root.snapshot());
     }
 
+    // ============================================================
+    // ADD PLUGIN
+    // ============================================================
+    // The place a + button adds to: the start or end of a side.
+    function edgeTarget(side, place, screen) {
+        const groups = Array.from(BarStyle.layout[side] || []);
+        const last = groups.length - 1;
+        return {
+            "side": side,
+            "group": place === "start" ? 0 : Math.max(0, last),
+            "index": place === "start" || last < 0 ? 0 : groups[last].length,
+            "place": place,
+            "screen": screen
+        };
+    }
+
+    // Opens the Add plugin list for a place (see picker). A + closes the
+    // inspector; key N keeps the module selected, its list opens there.
+    function openPicker(target) {
+        if (target.place !== "after")
+            root.deselect();
+
+        root.pickerQuery = "";
+        root.pickerIndex = 0;
+        root.picker = target;
+        root.refresh();
+    }
+
+    function closePicker() {
+        root.picker = null;
+        root.pickerQuery = "";
+    }
+
+    // True when the list is open for this + button.
+    function pickerAt(side, place, screen) {
+        const p = root.picker;
+        return p !== null && p.side === side && p.place === place && p.screen === screen;
+    }
+
+    // Puts a module at a place: in its group, or (asGroup, or a side with
+    // no groups) as a new group before / after it. Then selects it, so the
+    // inspector opens on the new module.
+    function addModule(name, target, asGroup) {
+        const layout = root.copyLayout();
+        const groups = layout[target.side];
+        if (!groups || !name)
+            return ;
+
+        let spot;
+        if (asGroup || !groups[target.group]) {
+            const at = target.place === "start" ? 0 : target.place === "end" ? groups.length : target.group + 1;
+            groups.splice(at, 0, [name]);
+            spot = {
+                "group": at,
+                "index": 0
+            };
+        } else {
+            groups[target.group].splice(target.index, 0, name);
+            spot = {
+                "group": target.group,
+                "index": target.index
+            };
+        }
+        root.closePicker();
+        root.save(layout);
+        root.selected = {
+            "name": name,
+            "side": target.side,
+            "group": spot.group,
+            "index": spot.index,
+            "screen": target.screen
+        };
+    }
+
+    // Adds the highlighted row of the list.
+    function addPicked(asGroup) {
+        const item = root.pickerItems[root.pickerIndex];
+        if (item && root.picker)
+            root.addModule(item.name, root.picker, asGroup);
+
+    }
+
+    // Keys while the list is open: typing searches, ↑ ↓ choose, Enter adds,
+    // Shift+Enter adds as a new group, Backspace deletes, Esc closes.
+    function pickerKey(key, modifiers, text) {
+        const count = root.pickerItems.length;
+        if (key === Qt.Key_Escape) {
+            root.closePicker();
+        } else if (key === Qt.Key_Down || key === Qt.Key_Tab) {
+            root.pickerIndex = count > 0 ? (root.pickerIndex + 1) % count : 0;
+        } else if (key === Qt.Key_Up || key === Qt.Key_Backtab) {
+            root.pickerIndex = count > 0 ? (root.pickerIndex - 1 + count) % count : 0;
+        } else if (key === Qt.Key_Return || key === Qt.Key_Enter) {
+            root.addPicked((modifiers & Qt.ShiftModifier) !== 0);
+        } else if (key === Qt.Key_Backspace) {
+            root.pickerQuery = root.pickerQuery.slice(0, -1);
+            root.pickerIndex = 0;
+        } else if (text && text.length === 1 && text >= " ") {
+            root.pickerQuery += text;
+            root.pickerIndex = 0;
+        }
+        return true;
+    }
+
     // A module's description, e.g. "Bluetooth on/off and the connected device's name".
     function describe(name) {
         return root.moduleDescriptions[name] || "bar/modules/" + name;
@@ -593,7 +755,7 @@ Singleton {
     Component.onCompleted: root.refresh()
 
     // Lists the modules with their descriptions (scripts/list_modules.sh):
-    // one line each, "<name><TAB><description>".
+    // one line each, "<name><TAB><description><TAB><category>".
     Process {
         id: listProcess
 
@@ -604,18 +766,21 @@ Singleton {
                 const names = [];
                 const descriptions = {
                 };
+                const categories = {
+                };
                 for (const line of text.split("\n")) {
-                    const tab = line.indexOf("\t");
-                    const name = (tab >= 0 ? line.slice(0, tab) : line).trim();
+                    const parts = line.split("\t");
+                    const name = parts[0].trim();
                     if (name === "")
                         continue;
 
-                    const description = tab >= 0 ? line.slice(tab + 1).trim() : "";
                     names.push(name);
-                    descriptions[name] = description;
+                    descriptions[name] = (parts[1] ?? "").trim();
+                    categories[name] = (parts[2] ?? "").trim() || "Other";
                 }
                 root.availableModules = names;
                 root.moduleDescriptions = descriptions;
+                root.moduleCategories = categories;
             }
         }
 

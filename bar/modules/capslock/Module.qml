@@ -10,6 +10,8 @@ import Quickshell.Io
  * Shows "CAPS" while Caps Lock is on, hidden otherwise.
  * Reads every keyboard's Caps Lock LED in /sys/class/leds (no root needed)
  * and shows CAPS if any of them is on, so it works with several keyboards.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

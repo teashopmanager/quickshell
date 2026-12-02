@@ -15,6 +15,8 @@ import "../../components"
  * Variants (edit mode): Percent (34%), MHz (1250 MHz).
  *
  * NOTE: Intel's speed is a good sign of load, not an exact busy %.
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

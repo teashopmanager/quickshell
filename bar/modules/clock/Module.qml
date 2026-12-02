@@ -24,6 +24,8 @@ import "../../components"
  *
  * The smallest module: copy this file to start a new one (without
  * the calendar).
+ *
+ * Category: Time and weather (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

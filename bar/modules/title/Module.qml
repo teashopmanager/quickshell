@@ -16,6 +16,8 @@ import "../../components"
  *   "titleScroll": true     scroll a long title instead of "…"
  * Variants (edit mode): Text (the title), App + text (the app's icon
  * first), App name ("Brave"), Class (the app id, handy for window rules).
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

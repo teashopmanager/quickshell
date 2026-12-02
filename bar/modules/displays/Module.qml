@@ -9,6 +9,8 @@ import "../../components"
  *   left click   Control Menu › Setup › Display
  *   hover        card with each screen's size and scale
  * Variants (edit mode): Count, External (hidden with only the built-in screen).
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

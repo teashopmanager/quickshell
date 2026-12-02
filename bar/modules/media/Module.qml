@@ -22,6 +22,8 @@ import "../../components"
  * "artist – title" scrolls like a band when it is wider than
  * "mediaWidth" in state/bar.json (default 180 px);
  * "mediaScrollSpeed" sets the speed in px per second (default 30).
+ *
+ * Category: Sound and media (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

@@ -21,6 +21,8 @@ import "../../components"
  *
  * NOTE: wl-paste --watch tells when the clipboard changes, so nothing
  * polls; the text is read once per change (at most 2000 characters).
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

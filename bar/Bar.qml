@@ -74,7 +74,7 @@ Scope {
 
                 focus: true
                 Keys.onPressed: (event) => {
-                    if (BarEditor.active && BarEditor.handleKey(event.key, event.modifiers, bar.modelData.name))
+                    if (BarEditor.active && BarEditor.handleKey(event.key, event.modifiers, bar.modelData.name, event.text))
                         event.accepted = true;
                 }
 

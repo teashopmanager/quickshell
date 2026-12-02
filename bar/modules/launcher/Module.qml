@@ -10,6 +10,8 @@ import Quickshell
  *   left click   App Launcher
  *   right click  Control Menu
  * Change the glyph in icon to use another logo.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     // Own color in colored looks (edit mode can change it).

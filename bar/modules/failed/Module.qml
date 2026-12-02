@@ -16,6 +16,8 @@ import "../../components"
  * HOW TO MODIFY:
  *   terminal: the terminal left click opens. Clear a failed service with
  *   "systemctl reset-failed <name>" (add --user for user services).
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

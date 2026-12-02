@@ -13,6 +13,8 @@ import "../../components"
  *
  * NOTE: a tunnel started with wg-quick (not NetworkManager) is shown,
  * but needs "sudo wg-quick down <name>" to stop; the click tells you so.
+ *
+ * Category: Network (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

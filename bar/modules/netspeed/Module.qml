@@ -9,6 +9,8 @@ import "../../components"
  * netspeed: download and upload speed, e.g. "↓2.1M ↑120K" (per second).
  * Adds up every network interface except loopback.
  * Reads /proc/net/dev every 2 seconds.
+ *
+ * Category: Network (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

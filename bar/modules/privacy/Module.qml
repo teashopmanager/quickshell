@@ -15,6 +15,8 @@ import Quickshell.Services.Pipewire
  *   camera      an app reading a camera     (Stream/Input/Video, not the screen)
  *   screen      Hyprland's screen sharing   (a node named xdph-*)
  * Tracks every PipeWire node, so their properties (media.class) are known.
+ *
+ * Category: Sound and media (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

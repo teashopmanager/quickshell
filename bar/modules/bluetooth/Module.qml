@@ -4,6 +4,8 @@
  * Bluetooth on/off and the connected device's name.
  *   left click   Bluetooth on / off
  *   right click  Control Menu › Setup › Bluetooth
+ *
+ * Category: Network (groups it in edit mode's Add plugin list)
  */
 
 import "../.."

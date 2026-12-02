@@ -7,6 +7,8 @@ import "../../components"
  * date/Module.qml
  * ------------------------------------------------------------
  * Today's date, e.g. "mån 9 nov". Click to show the year as well.
+ *
+ * Category: Time and weather (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

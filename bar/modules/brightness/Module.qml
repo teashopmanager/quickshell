@@ -18,6 +18,8 @@ import Quickshell.Io
  * NOTE: hidden when there is no backlight (only external screens).
  * The value is read from the backlight files (no process every
  * 2 s). Changes made elsewhere (keys, other apps) show within a second.
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

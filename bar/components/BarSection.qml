@@ -17,6 +17,10 @@ import ".."
  * Edit mode: an empty drop slot comes first, so a module can be
  * dropped at the start of a side, or on a side with no groups.
  *
+ * Edit mode: a + (BarAddButton) at the inner edge of each side opens the
+ * Add plugin list: the end of the left side, both ends of the center, the
+ * start of the right side.
+ *
  * Room (center only): Bar.qml sets how much space the center has; the
  * group with the window title gets what the other center groups leave.
  */
@@ -64,6 +68,14 @@ Grid {
 
         }
         return false;
+    }
+
+    // Edit mode: + at the start of the center and right sides.
+    BarAddButton {
+        side: root.side
+        place: "start"
+        screenName: root.registry && root.registry.screen ? root.registry.screen.name : ""
+        visible: BarEditor.active && root.side !== "left"
     }
 
     // Edit mode: drop here to make a new first group.
@@ -130,5 +142,13 @@ Grid {
             startNeighbor: root.neighbor(index, -1)
             endNeighbor: root.neighbor(index, 1)
         }
+    }
+
+    // Edit mode: + at the end of the left and center sides.
+    BarAddButton {
+        side: root.side
+        place: "end"
+        screenName: root.registry && root.registry.screen ? root.registry.screen.name : ""
+        visible: BarEditor.active && root.side !== "right"
     }
 }

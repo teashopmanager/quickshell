@@ -15,6 +15,8 @@ import "../../components"
  * Variants (edit mode): Dot, Hex (the dot and the code).
  *
  * NOTE: errors (hyprpicker missing) go to notify-send.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

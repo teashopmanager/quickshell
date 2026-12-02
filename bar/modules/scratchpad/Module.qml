@@ -14,6 +14,8 @@ import "../../components"
  * Variants (edit mode): Count, Apps (the first window's app icon).
  *
  * NOTE: uses hl.dsp.workspace.toggle_special (Hyprland 0.55+ Lua).
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

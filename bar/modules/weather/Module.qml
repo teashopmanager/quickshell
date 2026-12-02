@@ -26,6 +26,8 @@ import "../../../appearance" as Style
  *   interval here costs them nothing extra.
  * - Errors (no CONTACT, unknown city) show once as a notification; no
  *   network just keeps the last value.
+ *
+ * Category: Time and weather (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

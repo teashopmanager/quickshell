@@ -15,6 +15,8 @@ import "../../components"
  * HOW TO MODIFY:
  * - Change where right click leads: edit menuRoute (labels in lowercase,
  *   spaces as "-", levels joined by dots).
+ *
+ * Category: Sound and media (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

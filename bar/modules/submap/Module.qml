@@ -8,6 +8,8 @@ import "../../components"
  * ------------------------------------------------------------
  * submap: the active Hyprland submap (e.g. "resize"), hidden otherwise.
  * Updates from Hyprland's events, no polling.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

@@ -16,6 +16,8 @@ import "../../components"
  * HOW TO MODIFY:
  *   latest: how many the card shows. Reads services/NotificationService.qml
  *   (history, doNotDisturb).
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

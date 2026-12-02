@@ -10,6 +10,8 @@ import "../../components"
  * nightlight: warm screen colors (hyprsunset), like Control Menu › Toggle.
  *   click  on / off
  * Uses the same script as the Toggle menu, so both always agree.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

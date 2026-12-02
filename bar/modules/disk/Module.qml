@@ -10,6 +10,8 @@ import "../../components"
  * disk: free space on a disk, e.g. "1.4T". Red when it is fullAt % full.
  * Change mount to watch another disk (e.g. "/home").
  * Checks every 5 minutes.
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

@@ -11,6 +11,8 @@ import "../../components"
  *
  * The start time comes from `capture.sh status`, so the time is right
  * even if Quickshell restarts in the middle of a recording.
+ *
+ * Category: Sound and media (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

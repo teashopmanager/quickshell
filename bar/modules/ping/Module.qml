@@ -16,6 +16,8 @@ import "../../components"
  * HOW TO MODIFY:
  *   The host: Control Menu › Style › Bar › Plugin settings › Ping
  *   ("pingHost" in state/bar.json); the interval below.
+ *
+ * Category: Network (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

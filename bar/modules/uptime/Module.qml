@@ -8,6 +8,8 @@ import "../../components"
  * ------------------------------------------------------------
  * uptime: time since boot, e.g. "2d 21h" or "3h 12m".
  * Reads /proc/uptime once a minute.
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

@@ -11,6 +11,8 @@ import "../../components"
  *   click   mute / unmute
  *   scroll  microphone volume (5% per step)
  * Red icon when muted. Hidden when there is no microphone.
+ *
+ * Category: Sound and media (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

@@ -176,12 +176,21 @@ Item {
 
         BarPopout {
             module: root
-            content: inspector
+            // Key N opens the Add plugin list here instead of the inspector.
+            content: BarEditor.picker !== null && BarEditor.picker.place === "after" ? picker : inspector
             // The inspector gets the keyboard from Hyprland, so it passes
             // the edit mode keys on (same as the bar does).
             keyHandler: (event) => {
-                return BarEditor.handleKey(event.key, event.modifiers, root.screenName);
+                return BarEditor.handleKey(event.key, event.modifiers, root.screenName, event.text);
             }
+        }
+
+    }
+
+    Component {
+        id: picker
+
+        BarAddPicker {
         }
 
     }

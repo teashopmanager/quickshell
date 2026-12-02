@@ -29,7 +29,7 @@ Everything follows the active theme (32 themes in `themes/`) and updates live.
 
 | Part | What it does |
 |---|---|
-| **Bar** | 45 plugins (`bar/modules/`), 13 styles (`bar/styles/`), 12 module looks, displays (bar, ring, graph, ...) and variants per plugin, hover cards and sliders, edit mode with drag and drop and an inspector, Behavior and plugin settings in the Control Menu, saved bars, any screen edge, compact mode. Every color follows the theme |
+| **Bar** | 45 plugins (`bar/modules/`), 13 styles (`bar/styles/`), 12 module looks, displays (bar, ring, graph, ...) and variants per plugin, hover cards and sliders, edit mode with drag and drop, a + to add plugins and an inspector, Behavior and plugin settings in the Control Menu, saved bars, any screen edge, compact mode. Every color follows the theme |
 | **Control Menu** | Apps, Learn, Trigger, Style, Install/Remove, Setup, About, System. Searchable, fully keyboard-driven |
 | **Launcher** | Desktop apps with fuzzy search, hide/unhide apps |
 | **Clipboard** | History with previews for images, colors, links, paths and code |

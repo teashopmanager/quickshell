@@ -12,6 +12,8 @@ import "../../components"
  * Counts at start and every 30 minutes.
  * Needs pacman-contrib (checkupdates):  sudo pacman -S pacman-contrib
  * Change terminal if you don't use kitty.
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

@@ -8,6 +8,8 @@ import Quickshell.Io
  * ------------------------------------------------------------
  * CPU usage (󰻠 12%). Click to switch to memory (󰍛 4.1G).
  * Yellow above 70%, red above 90%. Reads /proc, no extra packages.
+ *
+ * Category: System (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

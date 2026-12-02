@@ -13,6 +13,8 @@ import "../../components"
  * lock (hypridle respects it) and a flag file this module reads:
  *     $XDG_RUNTIME_DIR/quickshell-caffeine
  * Cleared at reboot.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

@@ -6,6 +6,8 @@
  * Updates as soon as NetworkManager changes something.
  *   left click   internet on / off (all networking: Wi-Fi and ethernet)
  *   right click  Control Menu › Setup › Wi-Fi
+ *
+ * Category: Network (groups it in edit mode's Add plugin list)
  */
 
 import "../.."

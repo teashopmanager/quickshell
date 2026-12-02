@@ -18,6 +18,8 @@ import "../../components"
  *   settings › World clocks (add, rename, move, remove). Saved as
  *     "worldClocks": [["NYC", "America/New_York"], ["TYO", "Asia/Tokyo"]]
  *   in state/bar.json.
+ *
+ * Category: Time and weather (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

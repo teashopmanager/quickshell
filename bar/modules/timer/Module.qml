@@ -17,6 +17,8 @@ import "../../components"
  * HOW TO MODIFY:
  *   The start time: Control Menu › Style › Bar › Plugin settings › Timer
  *   ("timerMinutes": 25 in state/bar.json).
+ *
+ * Category: Time and weather (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

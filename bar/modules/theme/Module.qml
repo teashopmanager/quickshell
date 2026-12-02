@@ -16,6 +16,8 @@ import "../../components"
  * HOW TO MODIFY:
  *   The themes come from themes/<id>/theme.json through ThemeManager;
  *   "name" and "icon" there are shown here.
+ *
+ * Category: Desktop (groups it in edit mode's Add plugin list)
  */
 BarModule {
     id: root

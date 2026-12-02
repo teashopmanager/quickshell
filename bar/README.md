@@ -179,7 +179,9 @@ follow your project share one check (`BarProject.qml`).
 | focus | a focus session: Do Not Disturb, countdown, optional saved bar | |
 
 **The project** is found from the focused window: kitty → zsh → nvim, the
-deepest process's folder, then its git repo. Repos with their history in
+deepest process's folder, then its git repo. VS Code (and code-oss,
+VSCodium) keeps its folder inside, so there it comes from VS Code's
+`globalStorage/storage.json`, matched against the window title. Repos with their history in
 their own folder (your qsgit) come from `state/git.json` ("separate"),
 else `~/.config/quickshell` + `~/.shell-git` and `~/.config/nvim` +
 `~/.nvim-git`. It keeps the last repo while you are in the browser.

@@ -18,13 +18,63 @@
 # How: the focused window's process (hyprctl), then its newest child
 # again and again (kitty -> zsh -> nvim), and that process's folder.
 #
+# VS Code (code, code-oss, VSCodium) keeps its project inside, not as a
+# process folder: there the folder comes from VS Code's own
+# globalStorage/storage.json (its open windows), matched against the
+# window title.
+#
 # NOTE: in a kitty with several tabs the newest shell wins, which is
 # usually the one you just used.
 # ============================================================
 set -u
 
-pid=$(hyprctl activewindow -j 2>/dev/null | sed -n 's/^[[:space:]]*"pid": *\([0-9][0-9]*\).*/\1/p' | head -n1)
+window=$(hyprctl activewindow -j 2>/dev/null)
+pid=$(printf '%s' "$window" | sed -n 's/^[[:space:]]*"pid": *\([0-9][0-9]*\).*/\1/p' | head -n1)
+class=$(printf '%s' "$window" | sed -n 's/^[[:space:]]*"class": *"\([^"]*\)".*/\1/p' | head -n1)
 [ -n "${pid:-}" ] || exit 0
+
+# VS Code's folder for its focused window: the open window whose folder
+# name is in the title, else the last active one. Prints nothing if unsure.
+vscode_folder() {
+	local config
+	case "$1" in
+	code | Code | code-url-handler) config="$HOME/.config/Code" ;;
+	code-oss | Code\ -\ OSS) config="$HOME/.config/Code - OSS" ;;
+	codium | VSCodium) config="$HOME/.config/VSCodium" ;;
+	*) return 1 ;;
+	esac
+	python3 - "$config/User/globalStorage/storage.json" "$2" <<'PY' 2>/dev/null
+import json, sys, urllib.parse
+try:
+    state = json.load(open(sys.argv[1])).get("windowsState", {})
+except Exception:
+    sys.exit(0)
+title = sys.argv[2]
+windows = [state.get("lastActiveWindow") or {}] + list(state.get("openedWindows") or [])
+folders = []
+for w in windows:
+    uri = w.get("folder") or ""
+    if uri.startswith("file://"):
+        path = urllib.parse.unquote(uri[7:]).rstrip("/")
+        if path not in folders:
+            folders.append(path)
+# Title parts: "main.py - dh2642-pinpoint - Visual Studio Code".
+parts = [p.strip() for p in title.replace("\u2014", " - ").split(" - ")]
+for path in folders:
+    if path.rsplit("/", 1)[-1] in parts:
+        print(path)
+        sys.exit(0)
+# One VS Code window: no doubt which folder it is.
+if len(folders) == 1:
+    print(folders[0])
+PY
+}
+
+dir=""
+if [ -n "$class" ]; then
+	title=$(printf '%s' "$window" | sed -n 's/^[[:space:]]*"title": *"\(.*\)",$/\1/p' | head -n1)
+	dir=$(vscode_folder "$class" "$title") || dir=""
+fi
 
 # Walk down to the newest child process, remembering the way.
 chain=("$pid")
@@ -36,9 +86,9 @@ for _ in 1 2 3 4 5 6 7 8; do
 done
 
 # The deepest process whose folder can still be read (one may have just
-# ended).
-dir=""
+# ended). Skipped when VS Code already gave the folder.
 for ((i = ${#chain[@]} - 1; i >= 0; i--)); do
+	[ -n "$dir" ] && break
 	dir=$(readlink "/proc/${chain[i]}/cwd" 2>/dev/null) && [ -d "$dir" ] && break
 	dir=""
 done

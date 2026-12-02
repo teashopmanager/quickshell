@@ -13,6 +13,8 @@
  *
  * NOTE:
  * - Use this bar keeps the menu open, so you see the bar change at once.
+ * - Delete asks first ("Are you sure you want to delete the bar
+ *   "<name>"?", ui/ConfirmPopup.qml: Enter / Y yes, Esc / N no).
  * - Delete opens this menu again (openAt style.bar.saved-bars), since
  *   the bar's own submenu is gone.
  * - searchable: false: saved bars only show when searching inside
@@ -20,6 +22,7 @@
  */
 
 import "../../../../appearance" as Style
+import "../../../../ui" as Common
 import "../../../../bar" as TopBar
 import QtQuick
 import Quickshell
@@ -71,10 +74,10 @@ Scope {
             }, {
                 "icon": "\u{F0A7A}",
                 "label": "Delete",
-                "description": "Forget \"" + name + "\" (the bar you have now stays)",
+                "description": "Forget \"" + name + "\" (the bar you have now stays); asks first",
                 "keywords": ["delete", "remove", "ta bort"],
                 "action": () => {
-                    return root.remove(name);
+                    return root.askRemove(name);
                 }
             }]
         };
@@ -114,12 +117,30 @@ Scope {
 
     }
 
+    // Asks "Are you sure ...?" first; yes deletes, no goes back to the list.
+    function askRemove(name) {
+        confirm.ask("Delete saved bar", "Are you sure you want to delete the bar \"" + name + "\"? The bar you have now stays as it is.", "Delete", () => {
+            return root.remove(name);
+        });
+    }
+
     // Forgets a saved bar, then shows the list of saved bars again.
     function remove(name) {
         const copy = JSON.parse(JSON.stringify(root.presets));
         delete copy[name];
         Style.Appearance.setValue("", "barPresets", copy);
         Quickshell.execDetached(["qs", "ipc", "call", "controlmenu", "openAt", "style.bar.saved-bars"]);
+    }
+
+    // "Are you sure?" before Delete. No (or Esc) shows the list again.
+    Common.ConfirmPopup {
+        id: confirm
+
+        onAnswered: (yes) => {
+            if (!yes)
+                Quickshell.execDetached(["qs", "ipc", "call", "controlmenu", "openAt", "style.bar.saved-bars"]);
+
+        }
     }
 
 }

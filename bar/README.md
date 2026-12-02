@@ -57,7 +57,8 @@ The layout:
 `BarEditor.snapshot()`: the bar exactly as it is, including the layout and
 look that come from the style file, every module's settings, Behavior and
 plugin settings. Using a saved bar gives the same bar even after a style
-file changed. Bars saved before this only hold your own settings; save
+file changed. Delete asks "Are you sure you want to delete the bar
+"<name>"?" first (Enter / Y yes, Esc / N no). Bars saved before this only hold your own settings; save
 them again to make them complete.
 
 ## Plugins (`modules/`)

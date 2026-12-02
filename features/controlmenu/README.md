@@ -58,7 +58,7 @@ group (only sorts rows), and either action: () => ... or rows: [ ... ]
 | Plugin settings | `modules/plugins/PluginSettings.qml` (+ `TextInputWindow.qml`) | world clocks (add a city from every time zone, rename, move, remove), timer, ping, git repo, power, sun location |
 | Plugins | `modules/plugins/BarPlugins.qml` | every module on or off |
 | Edit layout, Reset layout | `modules/plugins/Plugins.qml` | edit mode (`bar/BarEditor.qml`), back to the style's layout |
-| Saved bars | `modules/plugins/BarPresets.qml`, `SaveBarWindow.qml` | save the bar exactly as it is (`BarEditor.snapshot()`), use or delete |
+| Saved bars | `modules/plugins/BarPresets.qml`, `SaveBarWindow.qml` | save the bar exactly as it is (`BarEditor.snapshot()`), use or delete (Delete asks "Are you sure you want to delete the bar …?" first, `ui/ConfirmPopup.qml`) |
 
 Saved bars are in `state/bar-presets.json` as `{ "<name>": { … } }`;
 the one in use gets a ✓. Per-module looks and switches are set in edit

@@ -10,6 +10,7 @@ look and behave the same. Use them instead of plain QtQuick types.
 | `SearchField.qml` | Search box: ↑ ↓ / Ctrl+P N move, Enter accept, Esc cancel, other keys to `onKeyPressed` |
 | `SelectableItem.qml` | A list row with hover and selection |
 | `KeyHints.qml` | The key hints line at the bottom of windows |
+| `ConfirmPopup.qml` | "Are you sure?" before something that can't be undone: `confirm.ask(title, message, "Delete", () => ...)`. Enter / Y yes, Esc / N no; `danger: false` for a plain question. Used by Saved bars › Delete |
 | `CustomText.qml` | Text in the theme font (`variant`: body, title, caption, secondary) |
 | `CustomTextField.qml`, `CustomButton.qml`, `IconButton.qml`, `CustomToggle.qml`, `CustomSlider.qml` | inputs |
 | `Card.qml`, `PageHeader.qml`, `SectionHeader.qml`, `CustomFlickable.qml` | layout |

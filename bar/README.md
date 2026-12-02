@@ -15,6 +15,8 @@ BarEditor.qml    edit mode, layout changes, the inspector's saving and keys,
                  Behavior switches, snapshot() for Saved bars (IPC "baredit")
 BarBackdrop.qml  reads the wallpaper colors behind the bar for readable text
 BarApps.qml      an app's icon and name from its id (title, workspaces, scratchpad)
+BarProject.qml   the git repo of the focused window (project, github, todos, worktime)
+BarFocus.qml     a focus session: Do Not Disturb, countdown, optional saved bar
 components/      BarSection, BarGroup, BarModule, BarArrow, BarDropSlot,
                  BarEditOverlay      edit mode frame, click to select, drag
                  BarInspector        the card under a selected module
@@ -26,7 +28,7 @@ components/      BarSection, BarGroup, BarModule, BarArrow, BarDropSlot,
 modules/<name>/  one folder per plugin (Module.qml), drawn variants in variants/
 styles/*.jsonc   one file per style
 scripts/         wallpaper_strip.py (Pillow), list_modules.sh (name, description,
-                 category of every plugin)
+                 category of every plugin), focused_project.sh (BarProject)
 ```
 
 ## Settings: `state/bar.json`
@@ -43,7 +45,7 @@ it; you never need to edit it by hand, but you can (it applies live).
 | `look` | the look of every module | edit mode › This look on all |
 | `modules` | each module's own look, color, show, display, variant and switches | edit mode's inspector |
 | `animations`, `popouts`, `expands`, `hoverHighlight`, `popoutDelay` | Behavior | Style › Bar › Behavior |
-| `worldClocks`, `timerMinutes`, `pingHost`, `gitWorkTree`, `gitDir`, `powerMax`, `sunLat`, `sunLon` | plugin settings | Style › Bar › Plugin settings |
+| `worldClocks`, `timerMinutes`, `pingHost`, `gitWorkTree`, `gitDir`, `powerMax`, `sunLat`, `sunLon`, `devServices`, `focusMinutes`, `focusBar`, `lastCommandNotify` | plugin settings | Style › Bar › Plugin settings |
 | `clock24`, `clockSeconds` | the clock | Setup › Date & Time |
 | `clipboardCommand`, `mediaWidth`, `title*`, `weatherFahrenheit` | single plugins | by hand (see each Module.qml) |
 
@@ -63,7 +65,7 @@ them again to make them complete.
 
 ## Plugins (`modules/`)
 
-45 plugins. The ones with extras:
+55 plugins. The ones with extras:
 
 | Plugin | Hover card | Slide-out | Pulse |
 |---|---|---|---|
@@ -76,20 +78,29 @@ them again to make them complete.
 | disk | mount, free, used | | |
 | displays | each screen's size and scale | | |
 | failed | the failed services | | while something failed |
+| focus | time left, when it ends, length and bar | | |
 | git | branch, not committed, ahead / behind | | |
+| github | the latest CI run, each open PR | | when CI failed |
 | gpu | driver, MHz now and max | | |
+| lastcommand | command, folder, exit code, time | | when it failed |
 | media | cover, song, album, progress | previous / next | |
 | mic | | slider | |
 | network | connection, network, signal, IP | | |
 | notifications | count, Do Not Disturb, the latest | | after a new one |
+| ollama | each loaded model, size, when it unloads | | |
 | ping | host, last, average, lost | | |
+| ports | each listening port (click a row) | | |
 | power | status, watts | | |
+| project | repo folder, branch, changes, ahead / behind | | |
 | recording | | | while recording |
 | scratchpad | every special workspace and its windows | | |
+| services | each service, start / stop button | | |
+| ssh | each host and how long it has been open | | |
 | sun | sunrise, sunset, daylight, moon | | |
 | temp | temperature, warm / hot limits | | |
 | theme | the theme's colors | | |
 | timer | time left, when it ends | | when done |
+| todos | the first TODO / FIXME (click a row) | | |
 | updates | count, what the clicks do | | |
 | uptime | up since, uptime | | |
 | usage | CPU, memory | | |
@@ -99,13 +110,15 @@ them again to make them complete.
 | weather | place, now, temperature | | |
 | workspaces | | | |
 | worldclock | every city and the difference | World clocks settings | | |
+| worktime | today per project, the last 7 days | | |
 
 Without extras: caffeine, capslock, date, dnd, language, launcher,
 netspeed, nightlight, powerprofile, privacy, submap, title, tray.
 
 Some only show when there is something to show: failed (a service
 failed), scratchpad (a special workspace has windows), vpn (a tunnel is
-up), gpu / power / brightness (a card / battery / backlight was found).
+up), gpu / power / brightness (a card / battery / backlight was found),
+and most developer plugins (see below).
 
 **Clicks on the newer plugins:**
 
@@ -126,15 +139,77 @@ up), gpu / power / brightness (a card / battery / backlight was found).
 | ping | ping now | | |
 | volume | mute | Setup › Audio | middle: mute the microphone |
 | workspaces | switch | | next / previous |
+| lastcommand | hide it | terminal in its folder | |
+| ports | open the first web port | | rows open their port |
+| services | start / stop the first | Services settings | buttons per service |
+| ollama | unload the models | | |
+| project | your Git window on the repo | terminal in the repo | |
+| github | PRs in the browser | latest run in the browser | |
+| todos | open the first in Neovim | | rows open theirs |
+| worktime | | open `state/worktime.json` | |
+| focus | start / stop | Focus settings | |
 
 **Plugin settings:** Control Menu › Style › Bar › Plugin settings has
 world clocks (add a city, show first, move, rename, remove), timer,
-ping, git repo, power and sun location. Get there faster with a right
+ping, git repo, power, sun location, services, focus and last command. Get there faster with a right
 click on the world clock, or Settings (key `S`) in edit mode's
 inspector. The defaults are in `BarStyle.qml` (PLUGIN SETTINGS): timer
 25 min, ping 1.1.1.1, git = your qsgit (`~/.shell-git` for
 `~/.config/quickshell`), power 30 W, sun = the weather location (else
-Stockholm), cities NYC, LON, TYO.
+Stockholm), cities NYC, LON, TYO, services postgresql, focus 25 min
+with your own bar, last command notifies after 10 s.
+
+## Developer plugins
+
+In the **Development** category of the Add plugin list (with git).
+All of them are cheap: they check every 10 s to 3 min, and the ones that
+follow your project share one check (`BarProject.qml`).
+
+| Plugin | Shows | Needs |
+|---|---|---|
+| lastcommand | the last long command (3 s or more): ⟳ running, ✓ / ✗ and how long; notifies when a long one finishes | the zsh hook below |
+| ports | listening local servers (`:5173 :5432`); hidden when none | `ss` (iproute2) |
+| services | your dev services running ●, stopped ○ | the sudoers rule below to start / stop |
+| ssh | open SSH connections; hidden when none | |
+| ollama | the loaded model and its memory; hidden when Ollama isn't running | `ollama` |
+| project | the repo of the focused window: `iv1351 · main ●↑1` | `git` |
+| github | latest CI ✓ / ✗ / ⟳ and open PRs for that repo | `github-cli`, `gh auth login` |
+| todos | TODO / FIXME count in that repo | `ripgrep` |
+| worktime | minutes per project today (`state/worktime.json`, 14 days) | |
+| focus | a focus session: Do Not Disturb, countdown, optional saved bar | |
+
+**The project** is found from the focused window: kitty → zsh → nvim, the
+deepest process's folder, then its git repo. Repos with their history in
+their own folder (your qsgit) come from `state/git.json` ("separate"),
+else `~/.config/quickshell` + `~/.shell-git` and `~/.config/nvim` +
+`~/.nvim-git`. It keeps the last repo while you are in the browser.
+worktime only counts while the focused window is inside a repo and you
+have touched the keyboard or mouse in the last 5 minutes.
+
+**lastcommand** needs one line in `~/.zshrc`:
+
+```zsh
+source ~/.config/quickshell/bar/modules/lastcommand/lastcommand.zsh
+```
+
+It writes the command to `$XDG_RUNTIME_DIR/qs-lastcommand` before and
+after it runs; nothing else.
+
+**services** shows the services in Plugin settings › Services (add,
+remove). Starting and stopping uses `sudo -n systemctl start|stop`, so
+it needs a sudoers rule for exactly those services. Plugin settings ›
+Services › Copy sudoers command copies it; paste it in a terminal (run
+it again after adding a service):
+
+```sh
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl start postgresql.service, /usr/bin/systemctl stop postgresql.service" | sudo tee /etc/sudoers.d/50-services && sudo chmod 440 /etc/sudoers.d/50-services && sudo visudo -c
+```
+
+**focus** turns on Do Not Disturb and, if you picked one in Plugin
+settings › Focus, switches to a saved bar. When the time is up (or you
+click again) Do Not Disturb and your bar go back, and you get a
+notification. Restarting Quickshell during a session leaves them as they
+are.
 
 ## Module looks
 
@@ -266,7 +341,7 @@ on chips, the ring workspaces.
 
 | To add | Do this |
 |---|---|
-| A plugin | copy `modules/clock/` to `modules/<name>/`, edit `Module.qml`. Its first comment sentence is its description in Style › Bar › Plugins, the inspector and the Add plugin list. A `Category: System` line in the header groups it in the Add plugin list (Desktop, Time and weather, Sound and media, Network, System; none = Other; order in `BarEditor.categoryOrder`). No list to edit |
+| A plugin | copy `modules/clock/` to `modules/<name>/`, edit `Module.qml`. Its first comment sentence is its description in Style › Bar › Plugins, the inspector and the Add plugin list. A `Category: System` line in the header groups it in the Add plugin list (Desktop, Time and weather, Sound and media, Network, Development, System; none = Other; order in `BarEditor.categoryOrder`). No list to edit |
 | A style | copy a file in `styles/`, change what you want; it appears in Style › Bar › Bar style |
 | A look | its name in `moduleLooks` (and `lookLabels`) in `BarStyle.qml`, then draw it in `components/BarModule.qml` (search "LOOKS"); it shows up in the inspector |
 | A display | a file in `components/displays/` with `value` (0-1), `color` and optionally `history`; its name in `moduleDisplays`, `displayLabels` and `displayFiles` in `BarStyle.qml` |

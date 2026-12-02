@@ -9,6 +9,7 @@
  *   Git repo       which repo the git plugin shows
  *   Power          the watts that fill its bar or ring
  *   Sun location   the weather location, or your own coordinates
+ *   Ports          ports the ports plugin hides (add, show again)
  *   Services       which systemd services the services plugin shows, and
  *                  the sudoers rule that lets it start / stop them
  *   Focus          how long a focus session is, and which saved bar it uses
@@ -25,7 +26,7 @@
  * NOTE:
  * - Everything is saved in the "bar" group, so Saved bars keep it too.
  * - Routes: style.bar.plugin-settings.<world-clocks | timer | ping |
- *   git-repo | power | sun-location | services | focus | last-command>. The worldclock plugin opens World
+ *   git-repo | power | sun-location | ports | services | focus | last-command>. The worldclock plugin opens World
  *   clocks on right click; edit mode's inspector has a Settings button.
  * - Add city uses the same window as Setup › Date & Time, in pick mode
  *   (it only picks a zone, it never changes the system's time zone).
@@ -43,7 +44,7 @@ Scope {
 
     property string icon: "\u{F0493}"
     property string label: "Plugin settings"
-    property string description: "World clocks, timer, ping, git repo, power, sun, services, focus"
+    property string description: "World clocks, timer, ping, git repo, power, sun, ports, services, focus"
     property var keywords: ["plugin", "settings", "world clock", "timezone", "timer", "ping", "git", "power", "sun", "services", "focus", "inställningar"]
     readonly property string routeBase: "style.bar.plugin-settings"
     readonly property var cities: TopBar.BarStyle.worldClocks
@@ -54,6 +55,7 @@ Scope {
     // Seconds a command must run before it notifies; 0 = never.
     readonly property var notifyChoices: [0, 10, 30, 60, 300]
     readonly property var services: TopBar.BarStyle.devServices
+    readonly property var hiddenPorts: TopBar.BarStyle.portsHidden
     // Saved bars, for Focus › Bar.
     readonly property var barNames: Object.keys(Style.Appearance.data?.barPresets ?? ({
     })).sort()
@@ -220,6 +222,38 @@ Scope {
                 });
             }
         }]
+    }, {
+        "icon": "\u{F0318}",
+        "label": "Ports",
+        "description": root.hiddenPorts.length > 0 ? "Hidden: " + root.hiddenPorts.join(", ") : "Shows every port",
+        "keywords": ["ports", "port", "hide", "9222", "dölj"],
+        "rows": root.hiddenPorts.map((port) => {
+            return {
+                "icon": "\u{F0208}",
+                "label": "Show " + port + " again",
+                "description": port === 9222 ? "Brave's DevTools port" : "Hidden from the ports plugin",
+                "searchable": false,
+                "action": () => {
+                    root.set("portsHidden", root.hiddenPorts.filter((p) => {
+                        return p !== port;
+                    }));
+                    root.reopen("ports");
+                }
+            };
+        }).concat([{
+            "icon": "\u{F0415}",
+            "label": "Hide a port",
+            "description": "Or right click its row in the plugin's card",
+            "searchable": false,
+            "action": () => {
+                return root.askThen("ports", "Hide a port", "A port number, e.g. 9222", "", (text) => {
+                    const port = parseInt(text);
+                    if (port > 0 && port < 65536 && !root.hiddenPorts.includes(port))
+                        root.set("portsHidden", root.hiddenPorts.concat([port]));
+
+                });
+            }
+        }])
     }, {
         "icon": "\u{F0493}",
         "label": "Services",

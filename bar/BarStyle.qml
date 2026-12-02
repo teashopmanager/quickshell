@@ -250,6 +250,8 @@ Singleton {
     // The git plugin's repo: the files, and the history ("" = a normal repo).
     readonly property string gitWorkTree: typeof settings.gitWorkTree === "string" && settings.gitWorkTree !== "" ? settings.gitWorkTree : "~/.config/quickshell"
     readonly property string gitDir: typeof settings.gitDir === "string" ? settings.gitDir : "~/.shell-git"
+    // Ports the ports plugin never shows (9222 = Brave's DevTools).
+    readonly property var portsHidden: Array.isArray(settings.portsHidden) ? settings.portsHidden : [9222]
     // Services the services plugin shows and starts / stops.
     readonly property var devServices: Array.isArray(settings.devServices) ? settings.devServices : ["postgresql"]
     // Minutes of a focus session, and the saved bar to switch to ("" = keep the bar).

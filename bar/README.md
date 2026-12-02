@@ -45,7 +45,7 @@ it; you never need to edit it by hand, but you can (it applies live).
 | `look` | the look of every module | edit mode › This look on all |
 | `modules` | each module's own look, color, show, display, variant and switches | edit mode's inspector |
 | `animations`, `popouts`, `expands`, `hoverHighlight`, `popoutDelay` | Behavior | Style › Bar › Behavior |
-| `worldClocks`, `timerMinutes`, `pingHost`, `gitWorkTree`, `gitDir`, `powerMax`, `sunLat`, `sunLon`, `devServices`, `focusMinutes`, `focusBar`, `lastCommandNotify` | plugin settings | Style › Bar › Plugin settings |
+| `worldClocks`, `timerMinutes`, `pingHost`, `gitWorkTree`, `gitDir`, `powerMax`, `sunLat`, `sunLon`, `portsHidden`, `devServices`, `focusMinutes`, `focusBar`, `lastCommandNotify` | plugin settings | Style › Bar › Plugin settings |
 | `clock24`, `clockSeconds` | the clock | Setup › Date & Time |
 | `clipboardCommand`, `mediaWidth`, `title*`, `weatherFahrenheit` | single plugins | by hand (see each Module.qml) |
 
@@ -140,7 +140,7 @@ and most developer plugins (see below).
 | volume | mute | Setup › Audio | middle: mute the microphone |
 | workspaces | switch | | next / previous |
 | lastcommand | hide it | terminal in its folder | |
-| ports | open the first web port | | rows open their port |
+| ports | open the first web port | | rows open their port, right click a row hides it |
 | services | start / stop the first | Services settings | buttons per service |
 | ollama | unload the models | | |
 | project | your Git window on the repo | terminal in the repo | |
@@ -151,12 +151,12 @@ and most developer plugins (see below).
 
 **Plugin settings:** Control Menu › Style › Bar › Plugin settings has
 world clocks (add a city, show first, move, rename, remove), timer,
-ping, git repo, power, sun location, services, focus and last command. Get there faster with a right
+ping, git repo, power, sun location, ports, services, focus and last command. Get there faster with a right
 click on the world clock, or Settings (key `S`) in edit mode's
 inspector. The defaults are in `BarStyle.qml` (PLUGIN SETTINGS): timer
 25 min, ping 1.1.1.1, git = your qsgit (`~/.shell-git` for
 `~/.config/quickshell`), power 30 W, sun = the weather location (else
-Stockholm), cities NYC, LON, TYO, services postgresql, focus 25 min
+Stockholm), cities NYC, LON, TYO, hidden port 9222, services postgresql, focus 25 min
 with your own bar, last command notifies after 10 s.
 
 ## Developer plugins
@@ -168,7 +168,7 @@ follow your project share one check (`BarProject.qml`).
 | Plugin | Shows | Needs |
 |---|---|---|
 | lastcommand | the last long command (3 s or more): ⟳ running, ✓ / ✗ and how long; notifies when a long one finishes | the zsh hook below |
-| ports | listening local servers (`:5173 :5432`); hidden when none | `ss` (iproute2) |
+| ports | listening local servers (`:5173 :5432`); hidden when none. System ports (DNS, LLMNR 5355, CUPS, mDNS) never show; 9222 (Brave's DevTools) is hidden by default, change it in Plugin settings › Ports | `ss` (iproute2) |
 | services | your dev services running ●, stopped ○ | the sudoers rule below to start / stop |
 | ssh | open SSH connections; hidden when none | |
 | ollama | the loaded model and its memory; hidden when Ollama isn't running | `ollama` |

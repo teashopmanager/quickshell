@@ -167,7 +167,7 @@ follow your project share one check (`BarProject.qml`).
 
 | Plugin | Shows | Needs |
 |---|---|---|
-| lastcommand | the last long command (3 s or more): ⟳ running, ✓ / ✗ and how long; notifies when a long one finishes | the zsh hook below |
+| lastcommand | the last long command (3 s or more; short ones don't hide it): ⟳ running, ✓ / ✗ and how long; notifies when a long one finishes | the zsh hook below |
 | ports | listening local servers (`:5173 :5432`); hidden when none. System ports (DNS, LLMNR 5355, CUPS, mDNS) never show; 9222 (Brave's DevTools) is hidden by default, change it in Plugin settings › Ports | `ss` (iproute2) |
 | services | your dev services running ●, stopped ○ | the sudoers rule below to start / stop |
 | ssh | open SSH connections; hidden when none | |
@@ -175,7 +175,7 @@ follow your project share one check (`BarProject.qml`).
 | project | the repo of the focused window: `iv1351 · main ●↑1` | `git` |
 | github | latest CI ✓ / ✗ / ⟳ and open PRs for that repo | `github-cli`, `gh auth login` |
 | todos | TODO / FIXME count in that repo | `ripgrep` |
-| worktime | minutes per project today (`state/worktime.json`, 14 days) | |
+| worktime | minutes per project today (`state/worktime.json`, 14 days); terminals, Neovim and VS Code | |
 | focus | a focus session: Do Not Disturb, countdown, optional saved bar | |
 
 **The project** is found from the focused window: kitty → zsh → nvim, the
@@ -185,8 +185,19 @@ VSCodium) keeps its folder inside, so there it comes from VS Code's
 their own folder (your qsgit) come from `state/git.json` ("separate"),
 else `~/.config/quickshell` + `~/.shell-git` and `~/.config/nvim` +
 `~/.nvim-git`. It keeps the last repo while you are in the browser.
-worktime only counts while the focused window is inside a repo and you
-have touched the keyboard or mouse in the last 5 minutes.
+
+**worktime** adds one minute per minute while the focused window is
+inside a repo and you have touched the keyboard or mouse in the last 5
+minutes; the browser never counts. Each day is its own entry in
+`state/worktime.json`, so "today" starts at 0 at midnight; days older
+than 14 are removed. To reset by hand, stop Quickshell first (it keeps
+the minutes in memory and writes the whole file every minute):
+
+```sh
+qs kill
+rm ~/.config/quickshell/state/worktime.json   # or edit one day / project
+qs -d
+```
 
 **lastcommand** needs one line in `~/.zshrc`:
 
@@ -195,7 +206,14 @@ source ~/.config/quickshell/bar/modules/lastcommand/lastcommand.zsh
 ```
 
 It writes the command to `$XDG_RUNTIME_DIR/qs-lastcommand` before and
-after it runs; nothing else.
+after it runs; nothing else. Open terminals need `source ~/.zshrc` once.
+Only commands of 3 s or more show (`QS_LASTCOMMAND_MIN` in the shell
+changes it); a shorter one puts the earlier line back when it ends, so
+`ls` after a build keeps the build in the bar. A finished command stays
+10 minutes, then only the icon is left. Interactive programs (nvim, ssh,
+htop) count as long commands too. The file is gone after a reboot; the
+plugin finds it again once the hook writes it. Only zsh is supported,
+and with several terminals the last command to start or end wins.
 
 **services** shows the services in Plugin settings › Services (add,
 remove). Starting and stopping uses `sudo -n systemctl start|stop`, so
